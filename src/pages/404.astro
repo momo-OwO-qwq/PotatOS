@@ -1,0 +1,76 @@
+---
+/**
+ * 404 页面
+ * ------------------------------------------------------------
+ * 静态站点部署到 Cloudflare Workers 时，wrangler.jsonc 里
+ * assets.not_found_handling 设为 "404-page"，未匹配路径会返回本页。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CozyButton from '../components/CozyButton.astro';
+---
+
+<BaseLayout
+  title="页面不存在 — PotatOS"
+  description="你访问的页面不存在，可能已经被移动或删除。"
+  accent="#FED83D"
+  accentInk="#1D1D21"
+>
+  <main class="not-found">
+    <p class="not-found__code">404</p>
+    <h1 class="not-found__title">这个区块还没生成</h1>
+    <p class="not-found__lead">
+      你访问的页面不存在，可能已经被移动或删除。回到首页，或者去指南里找找看。
+    </p>
+    <div class="not-found__actions">
+      <CozyButton href="/" color="gold">回到首页</CozyButton>
+      <CozyButton href="/guide/" color="neutral">查看指南</CozyButton>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100dvh - var(--topbar-height) - 240px);
+    padding-block: clamp(48px, 10vw, 120px);
+    text-align: center;
+  }
+
+  .not-found__code {
+    margin: 0;
+    color: var(--page-accent);
+    font-size: clamp(4.5rem, 14vw, 10rem);
+    font-weight: var(--font-weight-heavy);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .not-found__title {
+    margin: var(--space-4) 0 0;
+    color: var(--color-text);
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-heavy);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+
+  .not-found__lead {
+    max-width: 44ch;
+    margin: var(--space-5) 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+</style>
