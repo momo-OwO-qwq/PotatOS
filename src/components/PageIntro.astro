@@ -1,0 +1,81 @@
+---
+/**
+ * PageIntro
+ * ------------------------------------------------------------
+ * 独立内容页的页头：板块徽章 + 页面标题 + 小号引导正文。
+ * 主题色来自 BaseLayout 写入的 --page-accent / --page-accent-ink，
+ * 与导航当前档位、鼠标聚光网格保持一致。
+ */
+interface Props {
+  /** 板块序号（01–05） */
+  index: string;
+  /** 英文板块名，显示在徽章内 */
+  kicker: string;
+  /** 页面主标题 */
+  title: string;
+  /** 小号引导正文 */
+  lead: string;
+}
+
+const { index, kicker, title, lead } = Astro.props;
+---
+
+<header class="page-intro">
+  <p class="page-intro__badge">
+    <span class="page-intro__index">{index}</span>
+    <span>{kicker}</span>
+  </p>
+  <h1 class="page-intro__title">{title}</h1>
+  <p class="page-intro__lead">{lead}</p>
+</header>
+
+<style>
+  .page-intro {
+    padding-block: clamp(24px, 4vw, 48px) clamp(36px, 6vw, 72px);
+  }
+
+  .page-intro__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 var(--space-5);
+    padding: 6px 14px 6px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--page-accent);
+    color: var(--page-accent-ink);
+    font-size: var(--font-size-kicker);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-kicker);
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .page-intro__index {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    padding-inline: 6px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--page-accent-ink) 18%, transparent);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  .page-intro__title {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-page-title);
+    font-weight: var(--font-weight-heavy);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .page-intro__lead {
+    max-width: 48ch;
+    margin: var(--space-5) 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-lead);
+    line-height: var(--line-height-body);
+  }
+</style>

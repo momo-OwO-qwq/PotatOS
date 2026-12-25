@@ -1,0 +1,693 @@
+---
+/**
+ * 帮助文档：生电机器基础手册
+ * ------------------------------------------------------------
+ * 来源：《生电机器基础手册》PDF
+ * 正文已按站点语气整理；插图全部留空位，后续补高清图时在
+ * src/data/handbook.ts 对应 figure 上增加 src 即可。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import CozyPanel from '../components/CozyPanel.astro';
+import FigurePlaceholder from '../components/FigurePlaceholder.astro';
+import { handbook } from '../data/handbook';
+
+const toc = [
+  { href: '#doc-info', label: '文档说明' },
+  { href: '#notices', label: '使用须知' },
+  ...handbook.sections.map((section) => ({
+    href: `#${section.id}`,
+    label: section.title,
+  })),
+  { href: '#tips', label: '小贴士' },
+];
+---
+
+<BaseLayout
+  title="生电机器基础手册 — PotatOS"
+  description="PotatOS 公共红石机器使用手册：主世界、双维度、末地与地狱机器的操作步骤、注意事项和故障处理。"
+  accent="#3AB3DA"
+  accentInk="#1D1D21"
+>
+  <main class="content-page">
+    <PageIntro
+      index="02"
+      kicker="HELP"
+      title="生电机器基础手册"
+      lead="服务器公共红石机器的使用方法、注意事项与故障处理。"
+    />
+
+    <section class="content-section manual-layout" aria-label="生电机器基础手册">
+      <aside class="manual-toc" aria-label="手册目录">
+        <p class="manual-toc__label">目录</p>
+        <nav>
+          <ol>
+            {
+              toc.map((item) => (
+                <li>
+                  <a href={item.href}>{item.label}</a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+        <p class="manual-toc__meta">
+          {handbook.version}<br />
+          更新于 {handbook.date}<br />
+          维护人 {handbook.maintainer}
+        </p>
+      </aside>
+
+      <div class="manual-body">
+        <CozyPanel class="manual-block" reveal={false}>
+          <p class="manual-block__kicker">ABOUT</p>
+          <h2 class="manual-block__title" id="doc-info">文档说明</h2>
+
+          <div class="manual-doc__grid">
+            <div>
+              <h3>用途</h3>
+              <p>{handbook.purpose}</p>
+            </div>
+            <div>
+              <h3>读者对象</h3>
+              <ul>
+                {handbook.audience.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+            <div>
+              <h3>更新机制</h3>
+              <p>{handbook.update}</p>
+            </div>
+          </div>
+
+          <dl class="manual-doc__meta">
+            <div>
+              <dt>文档版本</dt>
+              <dd>{handbook.version}</dd>
+            </div>
+            <div>
+              <dt>编制日期</dt>
+              <dd>{handbook.date}</dd>
+            </div>
+            <div>
+              <dt>维护人</dt>
+              <dd>{handbook.maintainer}</dd>
+            </div>
+          </dl>
+        </CozyPanel>
+
+        <CozyPanel class="manual-block" accent="#B02E26" reveal={false}>
+          <p class="manual-block__kicker manual-block__kicker--warn">BEFORE USE</p>
+          <h2 class="manual-block__title" id="notices">使用须知</h2>
+          <ul class="manual-notices">
+            {handbook.notices.map((notice) => <li>{notice}</li>)}
+          </ul>
+        </CozyPanel>
+
+        {
+          handbook.sections.map((section) => (
+            <section class="manual-section" id={section.id}>
+              <header class="manual-section__head">
+                <p class="manual-section__kicker">{section.kicker}</p>
+                <h2 class="manual-section__title">{section.title}</h2>
+                {section.intro && (
+                  <p class="manual-section__intro">{section.intro}</p>
+                )}
+                {section.introFigures && (
+                  <div class="manual-section__intro-figures">
+                    {section.introFigures.map((figure) => (
+                      <FigurePlaceholder
+                        caption={figure.caption}
+                        src={figure.src}
+                        aspect={figure.aspect}
+                      />
+                    ))}
+                  </div>
+                )}
+              </header>
+
+              <div class="manual-machines">
+                {section.machines.map((machine) => (
+                  <article class="machine" id={machine.id}>
+                    <header class="machine__head">
+                      <div class="machine__title-wrap">
+                        <h3 class="machine__name">{machine.name}</h3>
+                        {machine.tags && (
+                          <ul class="machine__tags" aria-label="机器标签">
+                            {machine.tags.map((tag) => (
+                              <li class="machine__tag" data-tag={tag}>
+                                {tag}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+
+                      {(machine.builder || machine.coordinates) && (
+                        <div class="machine__meta">
+                          {machine.builder && (
+                            <p>
+                              <span>建设者</span>
+                              {machine.builder}
+                            </p>
+                          )}
+                          {machine.coordinates && (
+                            <ul class="machine__coords">
+                              {machine.coordinates.map((coord) => (
+                                <li>
+                                  <span>{coord.dimension}</span>
+                                  {coord.value}
+                                  {coord.note && <em>{coord.note}</em>}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      )}
+                    </header>
+
+                    <div
+                      class:list={[
+                        'machine__body',
+                        { 'machine__body--text-only': !machine.figures?.length },
+                      ]}
+                    >
+                      <div class="machine__text">
+                        {machine.steps && (
+                          <section class="machine__part">
+                            <h4>操作步骤</h4>
+                            <ol>
+                              {machine.steps.map((step) => <li>{step}</li>)}
+                            </ol>
+                          </section>
+                        )}
+
+                        {machine.troubleshooting && (
+                          <section class="machine__part">
+                            <h4>故障排查</h4>
+                            <ul>
+                              {machine.troubleshooting.map((item) => (
+                                <li>{item}</li>
+                              ))}
+                            </ul>
+                          </section>
+                        )}
+
+                        {machine.notes && (
+                          <section class="machine__part machine__notes">
+                            <h4>注意</h4>
+                            <ul>
+                              {machine.notes.map((note) => <li>{note}</li>)}
+                            </ul>
+                          </section>
+                        )}
+
+                        {machine.links && (
+                          <p class="machine__links">
+                            {machine.links.map((link) => (
+                              <a
+                                href={link.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {link.label}
+                              </a>
+                            ))}
+                          </p>
+                        )}
+                      </div>
+
+                      {machine.figures && (
+                        <div class="machine__figures">
+                          {machine.figures.map((figure) => (
+                            <FigurePlaceholder
+                              caption={figure.caption}
+                              src={figure.src}
+                              aspect={figure.aspect}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))
+        }
+
+        <section class="manual-section manual-tips" id="tips">
+          <header class="manual-section__head">
+            <p class="manual-section__kicker">TIP</p>
+            <h2 class="manual-section__title">{handbook.tips.title}</h2>
+          </header>
+          <p class="manual-tips__text">{handbook.tips.text}</p>
+          <div class="manual-section__intro-figures">
+            {handbook.tips.figures.map((figure) => (
+              <FigurePlaceholder
+                caption={figure.caption}
+                src={figure.src}
+                aspect={figure.aspect}
+              />
+            ))}
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  /* ── 目录 + 正文：桌面左侧目录吸顶，窄屏变上下 ───────────── */
+  .manual-layout {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(24px, 4vw, 56px);
+  }
+
+  .manual-toc {
+    position: sticky;
+    top: calc(var(--topbar-height) + 24px);
+  }
+
+  .manual-toc__label {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-kicker);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-kicker);
+    text-transform: uppercase;
+  }
+
+  .manual-toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: var(--border-width-thin) solid var(--color-hairline);
+  }
+
+  .manual-toc a {
+    display: block;
+    padding: 7px 0 7px 14px;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    margin-left: -1px;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .manual-toc a:hover {
+    color: var(--page-accent);
+    border-left-color: var(--page-accent);
+  }
+
+  .manual-toc__meta {
+    margin: var(--space-6) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-kicker);
+    line-height: 1.8;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .manual-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  /* ── 文档说明 / 使用须知 ─────────────────────────────────── */
+  .manual-block {
+    padding-top: var(--space-4);
+  }
+
+  .manual-block__kicker {
+    margin: 0 0 var(--space-2);
+    color: var(--page-accent);
+    font-size: var(--font-size-kicker);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-kicker);
+    text-transform: uppercase;
+  }
+
+  .manual-block__kicker--warn {
+    color: var(--color-link);
+  }
+
+  .manual-block__title {
+    margin: 0 0 var(--space-5);
+    color: var(--color-text);
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-heavy);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--line-height-heading);
+  }
+
+  .manual-doc__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .manual-doc__grid h3 {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .manual-doc__grid p,
+  .manual-doc__grid ul {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+    line-height: 1.7;
+  }
+
+  .manual-doc__grid ul {
+    padding-left: 1.1em;
+  }
+
+  .manual-doc__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5) var(--space-8);
+    margin: var(--space-6) 0 0;
+    padding-top: var(--space-5);
+    border-top: var(--border-width-thin) solid var(--color-hairline);
+  }
+
+  .manual-doc__meta div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .manual-doc__meta dt {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-kicker);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .manual-doc__meta dd {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .manual-notices {
+    margin: 0;
+    padding-left: 1.2em;
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+    line-height: 1.8;
+  }
+
+  .manual-notices li::marker {
+    color: var(--color-link);
+  }
+
+  /* ── 章节 ─────────────────────────────────────────────────── */
+  .manual-section {
+    scroll-margin-top: calc(var(--topbar-height) + 24px);
+  }
+
+  .manual-section__head {
+    margin-bottom: var(--space-6);
+  }
+
+  .manual-section__kicker {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-kicker);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-kicker);
+    text-transform: uppercase;
+  }
+
+  .manual-section__title {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-heavy);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+
+  .manual-section__intro {
+    margin: var(--space-4) 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-body);
+  }
+
+  .manual-section__intro-figures {
+    max-width: 420px;
+    margin-top: var(--space-4);
+  }
+
+  .manual-machines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  /* ── 单个机器 ─────────────────────────────────────────────── */
+  .machine {
+    scroll-margin-top: calc(var(--topbar-height) + 24px);
+    padding-top: var(--space-5);
+    border-top: var(--border-width-thin) solid var(--color-hairline);
+  }
+
+  .machine__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+  }
+
+  .machine__title-wrap {
+    min-width: 0;
+  }
+
+  .machine__name {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-heavy);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+
+  .machine__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .machine__tag {
+    padding: 2px 9px;
+    border: var(--border-width-thin) solid var(--color-hairline-strong);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-kicker);
+    line-height: 1.5;
+  }
+
+  .machine__tag[data-tag='需要假人权限'] {
+    color: var(--mc-light-blue);
+    border-color: color-mix(in srgb, var(--mc-light-blue) 45%, transparent);
+  }
+
+  .machine__tag[data-tag='高性能开销'] {
+    color: var(--color-link);
+    border-color: color-mix(in srgb, var(--color-link) 45%, transparent);
+  }
+
+  .machine__tag[data-tag='不抗卸载'] {
+    color: var(--color-amount);
+    border-color: color-mix(in srgb, var(--color-amount) 45%, transparent);
+  }
+
+  .machine__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .machine__meta p {
+    margin: 0;
+  }
+
+  .machine__meta p span,
+  .machine__coords li span {
+    margin-right: 6px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-kicker);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .machine__coords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .machine__coords li {
+    color: var(--color-text-secondary);
+  }
+
+  .machine__coords em {
+    margin-left: 6px;
+    color: var(--color-text-muted);
+    font-style: normal;
+    font-size: var(--font-size-kicker);
+  }
+
+  .machine__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: start;
+    gap: clamp(20px, 3vw, 40px);
+  }
+
+  .machine__body--text-only {
+    grid-template-columns: 1fr;
+  }
+
+  .machine__text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .machine__part h4 {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text);
+    font-size: var(--font-size-kicker);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .machine__part ol,
+  .machine__part ul {
+    margin: 0;
+    padding-left: 1.2em;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-body);
+    line-height: 1.75;
+  }
+
+  .machine__part li + li {
+    margin-top: 4px;
+  }
+
+  .machine__part ol li::marker {
+    color: var(--page-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .machine__notes {
+    padding: 12px 14px;
+    border: var(--border-width-thin) solid var(--color-hairline);
+    border-left: 2px solid var(--mc-gold);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+  }
+
+  .machine__notes h4 {
+    color: var(--color-amount);
+  }
+
+  .machine__notes ul {
+    color: var(--color-text);
+  }
+
+  .machine__links {
+    margin: 0;
+  }
+
+  .machine__links a {
+    color: var(--color-link);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-semibold);
+    text-underline-offset: 3px;
+  }
+
+  .machine__figures {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .manual-tips__text {
+    max-width: 56ch;
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-body);
+    line-height: 1.7;
+  }
+
+  /* ── 响应式 ───────────────────────────────────────────────── */
+  @media (max-width: 960px) {
+    .manual-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .manual-toc {
+      position: static;
+      padding-bottom: var(--space-4);
+      border-bottom: var(--border-width-thin) solid var(--color-hairline);
+    }
+
+    .manual-toc ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 18px;
+      border-left: 0;
+    }
+
+    .manual-toc a {
+      padding: 4px 0;
+      border-left: 0;
+    }
+
+    .manual-toc__meta {
+      margin-top: var(--space-3);
+    }
+
+    .manual-doc__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .machine__body {
+      grid-template-columns: 1fr;
+    }
+
+    .machine__figures {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

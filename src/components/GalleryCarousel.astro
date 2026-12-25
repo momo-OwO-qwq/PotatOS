@@ -1,0 +1,364 @@
+---
+/**
+ * GalleryCarousel
+ * ------------------------------------------------------------
+ * 首页「服务器相册」轮播：
+ * - 现在位于首页 Hero 下方（往下翻的一页），不再挤在首屏；
+ * - 逐张切换（淡入 + 轻微缩放），自动轮播 / 左右按钮 / 底部指示点；
+ * - 暗色主题加细微描边与暗角，亮色主题保持干净通透；
+ * - 交互逻辑位于 src/scripts/gallery.ts（悬停 / 聚焦时暂停自动播放）。
+ */
+import { gallery } from '../data/gallery';
+
+const total = String(gallery.length).padStart(2, '0');
+---
+
+<figure
+  class="gallery"
+  data-gallery
+  aria-roledescription="carousel"
+  aria-label="服务器相册"
+>
+  <div class="gallery__frame">
+    <div class="gallery__slides">
+      {
+        gallery.map((item, index) => (
+          <div
+            class:list={['gallery__slide', { 'is-active': index === 0 }]}
+            data-gallery-slide
+            data-index={index}
+            data-caption={item.caption}
+            data-date={item.date}
+            aria-hidden={index === 0 ? 'false' : 'true'}
+          >
+            {
+              item.ready ? (
+                <img
+                  src={item.src}
+                  srcset={item.srcset}
+                  sizes="(max-width: 700px) 92vw, (max-width: 1200px) 80vw, 960px"
+                  width="1600"
+                  height="675"
+                  alt={item.alt}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 ? 'high' : undefined}
+                  decoding="async"
+                  draggable="false"
+                />
+              ) : (
+                <div class="gallery__placeholder">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="34"
+                    height="34"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                    <circle cx="8.5" cy="9.5" r="1.5"></circle>
+                    <path d="M21 15l-4.5-4.5L7 20"></path>
+                  </svg>
+                  <span>高清截图待补充</span>
+                </div>
+              )
+            }
+          </div>
+        ))
+      }
+    </div>
+    <!-- 暗角 / 描边叠层：只做质感融合，不遮挡画面细节 -->
+    <div class="gallery__vignette" aria-hidden="true"></div>
+  </div>
+
+  <div class="gallery__foot">
+    <p class="gallery__meta">
+      <span class="gallery__caption" data-gallery-caption>{gallery[0].caption}</span>
+      <span class="gallery__date" data-gallery-date>{gallery[0].date}</span>
+    </p>
+
+    <div class="gallery__controls">
+      <p class="gallery__count" aria-hidden="true">
+        <span data-gallery-current>01</span><span class="gallery__count-sep">/</span>{total}
+      </p>
+
+      <div class="gallery__dots" role="group" aria-label="相册分页">
+        {
+          gallery.map((item, index) => (
+            <button
+              type="button"
+              class="gallery__dot"
+              data-gallery-dot
+              data-index={index}
+              aria-label={`查看第 ${index + 1} 张：${item.caption}`}
+              aria-current={index === 0 ? 'true' : undefined}
+            />
+          ))
+        }
+      </div>
+
+      <div class="gallery__arrows">
+        <button type="button" class="gallery__arrow" data-gallery-prev aria-label="上一张">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"></path>
+          </svg>
+        </button>
+        <button type="button" class="gallery__arrow" data-gallery-next aria-label="下一张">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 6l6 6-6 6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<script>
+  import '../scripts/gallery';
+</script>
+
+<style>
+  .gallery {
+    width: 100%;
+    margin: 0;
+  }
+
+  /* ── 画框：21:9 电影画幅，控制高度不撑破首页节奏 ─────────── */
+  .gallery__frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 21 / 9;
+    max-height: var(--gallery-max-height);
+    overflow: hidden;
+    border: var(--border-width-thin) solid var(--color-gallery-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .gallery__slides {
+    position: absolute;
+    inset: 0;
+  }
+
+  .gallery__slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.035);
+    transition:
+      opacity var(--duration-gallery) var(--ease-out),
+      transform 1200ms var(--ease-out);
+    pointer-events: none;
+  }
+
+  .gallery__slide.is-active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  .gallery__slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    filter: var(--filter-gallery);
+    user-select: none;
+  }
+
+  /* 高清图补上之前的空位：不显示破图，只保留一个可替换的画框 */
+  .gallery__placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    letter-spacing: 0.08em;
+    background-color: var(--color-surface);
+  }
+
+  .gallery__vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse at center,
+      transparent 52%,
+      var(--color-gallery-vignette) 100%
+    );
+  }
+
+  /* ── 底部：当前画面说明 + 计数 + 指示点 + 左右切换 ───────── */
+  .gallery__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    margin-top: var(--space-4);
+  }
+
+  .gallery__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .gallery__caption {
+    color: var(--color-text);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.01em;
+  }
+
+  .gallery__date {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-kicker);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+  }
+
+  .gallery__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .gallery__count {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+  }
+
+  .gallery__count-sep {
+    margin-inline: 4px;
+    color: var(--color-hairline-strong);
+  }
+
+  /* 指示点：默认 6px 圆点，当前项拉长为小胶囊（使用页面主题色） */
+  .gallery__dots {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .gallery__dot {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .gallery__dot::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-gallery-dot);
+    transition:
+      width var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .gallery__dot:hover::before {
+    background-color: var(--color-gallery-meta);
+  }
+
+  .gallery__dot[aria-current='true']::before {
+    width: 18px;
+    /* 直接使用页面主题色：避免在 :root 上提前解析 fallback */
+    background-color: var(--page-accent);
+  }
+
+  .gallery__dot:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: -2px;
+  }
+
+  /* 左右按钮：细线方形按钮，悬停时使用页面主题色 */
+  .gallery__arrows {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .gallery__arrow {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: var(--border-width-thin) solid var(--color-gallery-control-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    background-color: var(--color-gallery-control-bg);
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .gallery__arrow:hover {
+    color: var(--page-accent);
+    border-color: var(--page-accent);
+    transform: translateY(-1px);
+  }
+
+  .gallery__arrow:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* ── 响应式：窄屏改 16:9，避免画面过矮；控制区换行 ───────── */
+  @media (max-width: 760px) {
+    .gallery__frame {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .gallery__foot {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .gallery__controls {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gallery__slide {
+      transition: none;
+      transform: none;
+    }
+
+    .gallery__arrow {
+      transition: none;
+    }
+
+    .gallery__arrow:hover {
+      transform: none;
+    }
+  }
+</style>

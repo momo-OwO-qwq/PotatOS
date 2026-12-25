@@ -1,0 +1,343 @@
+---
+/**
+ * 首页
+ * ------------------------------------------------------------
+ * 结构：左侧标题 / 文案 / 按钮，右侧大号服务器 logo；往下翻一屏是服务器相册。
+ * 指南 / 社区 / 日志 / 赞助 已经拆到独立页面，首页只保留品牌与相册；
+ * 背景为 32px 细网格 + 跟随鼠标的主题色网格聚光，不再叠加多色环境光。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ServerIcon from '../components/ServerIcon.astro';
+import CozyButton from '../components/CozyButton.astro';
+import CozyPanel from '../components/CozyPanel.astro';
+import GalleryCarousel from '../components/GalleryCarousel.astro';
+import HeroGrid from '../components/HeroGrid.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout accent="#FED83D" accentInk="#1D1D21">
+  <main class="home">
+    <!-- Hero：左标题 + 右 logo 的左右布局 -->
+    <section class="home-hero" id="home" aria-labelledby="home-title">
+      <HeroGrid />
+
+      <div class="home-hero__inner">
+        <div class="home-hero__copy">
+        <p class="home-hero__badge">MINECRAFT SERVER · 生电 × 术力口</p>
+
+        <h1 class="home-hero__title" id="home-title">PotatOS</h1>
+
+        <p class="home-hero__lead">
+          欢迎来到 PotatOS 嗷~ 一个为生电与术力口打造的 Minecraft 服务器。来挖矿、造机器、听歌，把世界慢慢变成喜欢的样子。
+        </p>
+
+        <div class="home-hero__actions">
+          <CozyButton
+            href={SITE.qqGroupUrl}
+            color="red"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            加入 QQ 群
+          </CozyButton>
+          <CozyButton href="/guide/" color="neutral">了解服务器</CozyButton>
+        </div>
+
+        <a class="home-hero__scroll" href="#gallery">
+          查看相册 <span aria-hidden="true">↓</span>
+        </a>
+
+        <p class="home-hero__meta">QQ GROUP · {SITE.qqGroup}</p>
+        </div>
+
+        <!-- 右栏：放大的服务器 logo（无外框，只保留柔和投影 / 悬浮 / 轻微倾斜） -->
+        <div class="home-hero__mark" aria-hidden="true">
+          <div class="home-hero__logo" data-tilt>
+            <ServerIcon size="var(--hero-icon-size)" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 相册：放在往下翻的一页，作为首屏之后的主视觉 -->
+    <section class="home-gallery" id="gallery" aria-labelledby="gallery-title">
+      <header class="home-gallery__head">
+        <p class="home-gallery__kicker" data-reveal>GALLERY</p>
+        <h2
+          class="home-gallery__title"
+          id="gallery-title"
+          data-reveal
+          style="--reveal-delay: 60ms;"
+        >
+          服务器相册
+        </h2>
+        <p
+          class="home-gallery__lead"
+          data-reveal
+          style="--reveal-delay: 120ms;"
+        >
+          随手截下的几个瞬间。世界还在长，欢迎来添一笔~
+        </p>
+      </header>
+
+      <CozyPanel class="home-gallery__panel" revealDelay={80}>
+        <GalleryCarousel />
+      </CozyPanel>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  import '../scripts/tilt';
+</script>
+
+<style>
+  .home {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Hero：左文案、右 logo，一屏内居中 ─────────────────── */
+  .home-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    /*
+     * 与 Leaf HeroGrid 一致：Hero 本身铺满视口宽度，内容由 __inner 收在页面最大宽度内。
+     * 这样鼠标网格聚光可以延伸到左右留白，不会被页面内容框截断。
+     */
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    min-height: calc(
+      100svh - var(--topbar-height) - clamp(20px, 3vw, 40px)
+    );
+    padding-block: clamp(24px, 4vw, 48px) clamp(48px, 7vw, 88px);
+    padding-inline: var(--page-gutter);
+    text-align: left;
+  }
+
+  .home-hero__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: clamp(24px, 5vw, 72px);
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+  }
+
+  .home-hero__copy {
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .home-hero__badge {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 var(--space-5);
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--page-accent);
+    color: var(--page-accent-ink);
+    font-size: var(--font-size-kicker);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-kicker);
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .home-hero__title {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-display);
+    font-weight: var(--font-weight-heavy);
+    line-height: var(--line-height-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .home-hero__lead {
+    max-width: 34em;
+    margin: var(--space-5) 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-lead);
+    line-height: var(--line-height-body);
+  }
+
+  .home-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+
+  .home-hero__scroll {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: var(--space-6);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .home-hero__scroll span {
+    color: var(--page-accent);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .home-hero__scroll:hover {
+    color: var(--color-link);
+  }
+
+  .home-hero__scroll:hover span {
+    transform: translateY(3px);
+  }
+
+  .home-hero__meta {
+    margin: var(--space-8) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-kicker);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* 右栏 logo：CozyUI+ 物品槽 + 主题色柔光 */
+  .home-hero__mark {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    width: var(--hero-icon-size);
+    height: var(--hero-icon-size);
+    isolation: isolate;
+    animation: hero-float 7s ease-in-out infinite;
+  }
+
+  .home-hero__mark::before {
+    content: '';
+    position: absolute;
+    inset: -18%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--page-accent) 26%, transparent),
+      transparent 70%
+    );
+    filter: blur(14px);
+    pointer-events: none;
+  }
+
+  .home-hero__logo {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    transform: perspective(900px) rotateX(calc(var(--tilt-y, 0) * -6deg))
+      rotateY(calc(var(--tilt-x, 0) * 6deg));
+    transition: transform 180ms var(--ease-out);
+    will-change: transform;
+  }
+
+  @keyframes hero-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  /* ── 服务器相册：往下翻一屏后出现 ────────────────────────── */
+  .home-gallery {
+    padding-block: var(--section-padding);
+    border-top: var(--border-width-thin) solid var(--color-hairline);
+  }
+
+  .home-gallery__head {
+    margin-bottom: var(--space-8);
+  }
+
+  .home-gallery__kicker {
+    margin: 0 0 var(--space-3);
+    color: var(--page-accent);
+    font-size: var(--font-size-kicker);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-kicker);
+    text-transform: uppercase;
+  }
+
+  .home-gallery__title {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-heavy);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
+  }
+
+  .home-gallery__lead {
+    max-width: 44ch;
+    margin: var(--space-4) 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+
+  .home-gallery__panel {
+    width: 100%;
+  }
+
+  /* ── 响应式：窄屏改为上下布局，logo 在文案下方 ─────────── */
+  @media (max-width: 820px) {
+    .home-hero {
+      min-height: auto;
+      padding-block: 24px 56px;
+    }
+
+    .home-hero__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+    }
+
+    .home-hero__mark {
+      order: 2;
+    }
+
+    .home-hero__copy {
+      order: 1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .home-hero__actions {
+      gap: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-hero__mark {
+      animation: none;
+    }
+
+    .home-hero__logo {
+      transition: none;
+      transform: none;
+    }
+
+    .home-hero__scroll span {
+      transition: none;
+    }
+  }
+</style>

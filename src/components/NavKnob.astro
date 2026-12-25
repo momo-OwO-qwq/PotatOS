@@ -1,0 +1,149 @@
+---
+/**
+ * NavKnob
+ * ------------------------------------------------------------
+ * 统一滑钮（CozyUI+ 金色手柄贴图）：
+ * - 不再按档位切换物品材质，所有档位共用同一张金色手柄；
+ * - 位置由 slidebar.ts 的弹簧驱动；轻微缩放只用于 hover / 拖拽；
+ * - 高光与辉光使用当前档位的 MC 染料主题色（--slot-accent），
+ *   并继续受红石亮度 light（0–15）调制，保留红石亮度逻辑；
+ * - 滑钮完全位于 .slidebar__rail 内，外层 CozyUI+ 按钮贴图再完整包裹。
+ */
+interface Props {
+  /** 初始档位索引，用于无脚本时的静态定位 */
+  activeIndex: number;
+  /** 档位总数，用于换算初始位置百分比 */
+  slotCount: number;
+  /** 当前档位的红石信号强度 0–15 */
+  light: number;
+  /** 当前档位的 MC 染料主题色 */
+  accent: string;
+}
+
+const { activeIndex, slotCount, light, accent } = Astro.props;
+/** 无脚本回退位置：初始档位中心的百分比（首页 = 50%） */
+const initialLeft = `${((activeIndex + 0.5) / slotCount) * 100}%`;
+---
+
+<div
+  class="knob"
+  data-knob
+  style={`left: ${initialLeft}; --slot-light: ${light}; --slot-accent: ${accent};`}
+  aria-hidden="true"
+>
+  <span class="knob__glow"></span>
+  <span class="knob__face"></span>
+</div>
+
+<style>
+  /* ── 外层：位置与手势 ───────────────────────────────────── */
+  .knob {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: 30;
+    /* 跨页时让滑钮成为共享元素：随页面切换从旧档位滑到新档位 */
+    view-transition-name: nav-knob;
+    width: var(--knob-width);
+    height: var(--knob-height);
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    will-change: transform;
+    isolation: isolate;
+
+    /* 红石亮度映射：light 0–15 → factor 0–1 */
+    --light-factor: calc(
+      var(--slot-light, 15) / var(--redstone-light-max, 15)
+    );
+  }
+
+  .knob.is-dragging {
+    cursor: grabbing;
+  }
+
+  /* 档位主题色辉光：只做高光反馈，不改变滑钮材质 */
+  .knob__glow {
+    position: absolute;
+    inset: -22%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      var(--slot-accent, var(--color-accent)) 0%,
+      transparent 70%
+    );
+    opacity: calc(0.16 + 0.3 * var(--light-factor));
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  /* 实体按键：CozyUI+ 金色手柄贴图 */
+  .knob__face {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-image: var(--texture-handle);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    filter: var(--filter-knob);
+    transform: scale(1);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  /* 底部主题色高光条：红石亮度越强，越亮、辉光越大 */
+  .knob__face::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 5px;
+    width: 12px;
+    height: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--slot-accent, var(--color-accent));
+    opacity: calc(0.55 + 0.45 * var(--light-factor));
+    box-shadow: 0 0 calc(4px + 8px * var(--light-factor))
+      var(--slot-accent, var(--color-accent));
+    transform: translateX(-50%);
+    transition:
+      width var(--duration-fast) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out);
+  }
+
+  /* hover / 拖拽 / 档位切换：只做轻微缩放与高光拉长 */
+  .knob:hover .knob__face,
+  .knob:focus-visible .knob__face {
+    transform: scale(1.03);
+  }
+
+  .knob.is-dragging .knob__face {
+    transform: scale(1.06);
+  }
+
+  .knob.is-dragging .knob__glow {
+    opacity: 0.55;
+  }
+
+  .knob.is-switching .knob__face::after {
+    width: 18px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .knob__glow,
+    .knob__face,
+    .knob__face::after {
+      transition: none;
+    }
+
+    .knob:hover .knob__face,
+    .knob:focus-visible .knob__face,
+    .knob.is-dragging .knob__face {
+      transform: none;
+    }
+  }
+</style>

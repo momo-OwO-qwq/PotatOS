@@ -1,0 +1,156 @@
+---
+/**
+ * 服务器介绍页
+ * ------------------------------------------------------------
+ * 指南页“服务器介绍”卡片的独立阅读页。
+ * 内容依据站点现有文案与迁移后的站点资料整理；更完整的日志可在 /logs/ 查看，
+ * 项目源码与更多资料可在 GitHub 仓库查看，不在本页虚构未提供的细节。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import CozyPanel from '../components/CozyPanel.astro';
+import CozyButton from '../components/CozyButton.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="服务器介绍 — PotatOS"
+  description="PotatOS 是一个为生电与术力口打造的 Minecraft 服务器。了解服务器玩法、公共机器、社区与文档入口。"
+  accent="#3AB3DA"
+  accentInk="#1D1D21"
+>
+  <main class="content-page">
+    <PageIntro
+      index="01"
+      kicker="ABOUT"
+      title="服务器介绍"
+      lead="一个为生电与术力口打造的 Minecraft 服务器。"
+    />
+
+    <section class="content-section" aria-label="服务器介绍">
+      <CozyPanel class="about-panel">
+        <p class="about-panel__kicker">ABOUT POTATOS</p>
+        <h2 class="about-panel__title">生电 × 术力口的 Minecraft 服务器</h2>
+        <p class="about-panel__lead">
+          PotatOS 是一个为生电与术力口打造的 Minecraft 服务器。你可以在这里挖矿、造机器、听歌，把世界慢慢变成喜欢的样子。
+        </p>
+
+        <div class="about-grid">
+          <section>
+            <h3>生电</h3>
+            <p>
+              公共红石机器、自动化设施与可持续运转的生存玩法。使用机器前，请先阅读帮助文档中的操作步骤与注意事项。
+            </p>
+          </section>
+          <section>
+            <h3>术力口</h3>
+            <p>
+              音乐与一起慢慢搭建的服务器氛围。你可以带着喜欢的歌，在服务器里度过自己的时间。
+            </p>
+          </section>
+          <section>
+            <h3>社区</h3>
+            <p>
+              加入 QQ 群 {SITE.qqGroup}，和大家一起聊天、联机、反馈问题。
+            </p>
+          </section>
+        </div>
+
+        <p class="about-panel__note">
+          服务器的更新日志可在
+          <a href="/logs/">日志页</a>
+          查看；项目源码与更多资料可在
+          <a
+            href={SITE.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub 仓库
+          </a>
+          查看。
+        </p>
+
+        <div class="about-panel__actions">
+          <CozyButton href="/help/" color="blue">阅读帮助文档</CozyButton>
+          <CozyButton href="/rules/" color="neutral">查看服务器规则</CozyButton>
+        </div>
+      </CozyPanel>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .about-panel__kicker {
+    margin: 0 0 var(--space-3);
+    color: var(--page-accent);
+    font-size: var(--font-size-kicker);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-kicker);
+    text-transform: uppercase;
+  }
+
+  .about-panel__title {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text);
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-heavy);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+
+  .about-panel__lead {
+    max-width: 56ch;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-body);
+    line-height: 1.8;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-8);
+  }
+
+  .about-grid h3 {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text);
+    font-size: 1.0625rem;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .about-grid p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-body);
+    line-height: 1.7;
+  }
+
+  .about-panel__note {
+    margin: var(--space-6) 0 0;
+    padding-top: var(--space-5);
+    border-top: var(--border-width-thin) solid var(--color-hairline);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    line-height: 1.7;
+  }
+
+  .about-panel__note a {
+    color: var(--color-link);
+    text-underline-offset: 3px;
+  }
+
+  .about-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  @media (max-width: 820px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

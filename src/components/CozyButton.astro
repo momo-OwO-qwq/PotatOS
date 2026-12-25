@@ -1,0 +1,145 @@
+---
+/**
+ * CozyButton
+ * ------------------------------------------------------------
+ * 使用 CozyUI+ 按钮贴图（已按 MC 染料色重新着色）的链接按钮。
+ * - 9-slice：保留圆角与描边，中间填充拉伸；
+ * - 颜色由 color 决定，文字颜色随填充色自动选择；
+ * - 仅用于可点击的链接；纯装饰元素不要使用本组件。
+ */
+interface Props {
+  href: string;
+  /** 按钮配色（对应 public/textures/cozyui/button-*.png） */
+  color?:
+    | 'red'
+    | 'blue'
+    | 'gold'
+    | 'green'
+    | 'purple'
+    | 'neutral'
+    | 'dark'
+    | 'light';
+  target?: string;
+  rel?: string;
+  class?: string;
+}
+
+const {
+  href,
+  color = 'red',
+  target,
+  rel,
+  class: className,
+} = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={['cozy-button', `cozy-button--${color}`, className]}
+  target={target}
+  rel={rel}
+>
+  <slot />
+</a>
+
+<style>
+  .cozy-button {
+    --btn-texture: var(--texture-button-red);
+    --btn-ink: var(--mc-white);
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 8px;
+    /* 10px / 20px 的边框用来承载 CozyUI+ 贴图的圆角与描边 */
+    border: 10px solid transparent;
+    border-image-source: var(--btn-texture);
+    border-image-slice: 20 40 20 40 fill;
+    border-image-width: 10px 20px;
+    border-image-repeat: stretch;
+    color: var(--btn-ink);
+    background: none;
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      filter var(--duration-fast) var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cozy-button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.07);
+  }
+
+  .cozy-button:active {
+    transform: translateY(0);
+    filter: brightness(0.96);
+  }
+
+  .cozy-button:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 3px;
+  }
+
+  /* 配色：文字墨色与按钮贴图保持一致的高对比 */
+  .cozy-button--red {
+    --btn-texture: var(--texture-button-red);
+    --btn-ink: var(--mc-white);
+  }
+
+  .cozy-button--blue {
+    --btn-texture: var(--texture-button-blue);
+    --btn-ink: var(--mc-white);
+  }
+
+  .cozy-button--gold {
+    --btn-texture: var(--texture-button-gold);
+    --btn-ink: var(--mc-black);
+  }
+
+  .cozy-button--green {
+    --btn-texture: var(--texture-button-green);
+    --btn-ink: var(--mc-black);
+  }
+
+  .cozy-button--purple {
+    --btn-texture: var(--texture-button-purple);
+    --btn-ink: var(--mc-white);
+  }
+
+  /* 中性按钮：跟随主题使用导航外壳的暗/亮贴图，避免页面出现过多高饱和色 */
+  .cozy-button--neutral {
+    --btn-texture: var(--texture-nav);
+    --btn-ink: var(--color-text);
+  }
+
+  .cozy-button--dark {
+    --btn-texture: var(--texture-button-dark);
+    --btn-ink: var(--mc-white);
+  }
+
+  .cozy-button--light {
+    --btn-texture: var(--texture-button-light);
+    --btn-ink: var(--mc-black);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cozy-button {
+      transition: none;
+    }
+
+    .cozy-button:hover,
+    .cozy-button:active {
+      transform: none;
+    }
+  }
+</style>

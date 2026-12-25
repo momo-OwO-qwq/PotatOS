@@ -1,0 +1,163 @@
+---
+/**
+ * NavSlidebar
+ * ------------------------------------------------------------
+ * 顶部固定导航：CozyUI+ 外壳贴图 + 内凹导轨 + 统一金色手柄滑钮。
+ * - 5 个档位都是真正的 <a> 链接，分别指向指南 / 社区 / 首页 / 日志 / 赞助；
+ * - 当前页面档位由 Astro.url.pathname 自动匹配，首页仍固定在索引 2；
+ * - 每个档位带 MC 染料主题色 accent 与红石亮度 light：
+ *   刻度使用主题色，滑钮高光使用主题色 + 亮度映射，材质保持统一；
+ * - 点击 / 拖拽 / 键盘交互由 src/scripts/slidebar.ts 驱动。
+ */
+import { slots, activeIndexForPath } from '../data/slots';
+import NavKnob from './NavKnob.astro';
+import SlotLabel from './SlotLabel.astro';
+
+/** 当前页面对应的档位；首页为 2（正中心） */
+const activeIndex = activeIndexForPath(Astro.url.pathname);
+const activeSlot = slots[activeIndex];
+---
+
+<nav
+  class="slidebar"
+  aria-label="主导航"
+  data-slidebar
+  data-active-index={activeIndex}
+  data-slot-count={slots.length}
+>
+  <!-- 导轨内凹槽：CozyUI+ 滑轨贴图，所有档位与滑钮都在其中 -->
+  <div class="slidebar__rail" data-track>
+    {
+      slots.map((slot, index) => (
+        <a
+          class="slidebar__slot"
+          href={slot.href}
+          aria-label={slot.label}
+          aria-current={index === activeIndex ? 'page' : undefined}
+          data-slot={slot.id}
+          data-index={index}
+          data-light={slot.light}
+          data-accent={slot.accent}
+          style={`--slot-accent: ${slot.accent}; --slot-light: ${slot.light};`}
+        >
+          <SlotLabel label={slot.label} index={index} />
+        </a>
+      ))
+    }
+
+    <!-- 统一材质的金色滑钮：位置 / 缩放 / 高光由 slidebar.ts 与 CSS 驱动 -->
+    <NavKnob
+      activeIndex={activeIndex}
+      slotCount={slots.length}
+      light={activeSlot.light}
+      accent={activeSlot.accent}
+    />
+  </div>
+</nav>
+
+<script>
+  import '../scripts/slidebar';
+</script>
+
+<style>
+  /* ── 外壳：CozyUI+ 按钮贴图完整包裹导轨与滑钮 ───────────── */
+  .slidebar {
+    position: relative;
+    width: min(100%, var(--slidebar-max-width));
+    height: var(--slidebar-height);
+    margin-inline: auto;
+    padding: var(--slidebar-padding-y) var(--slidebar-padding-x);
+    border: 0;
+    background-color: transparent;
+    background-image: var(--texture-nav);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    filter: var(--filter-nav);
+    /* 不能 overflow: hidden：档位小字要显示在导航下方 */
+    overflow: visible;
+    isolation: isolate;
+    transition:
+      filter var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  /* ── 导轨：CozyUI+ 滑轨贴图，滑钮嵌入其中 ────────────────── */
+  .slidebar__rail {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(var(--slidebar-slot-count), 1fr);
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    background-image: var(--texture-rail);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    overflow: visible;
+    isolation: isolate;
+  }
+
+  /* ── 单个档位：真正的链接，刻度用该板块的 MC 染料色 ─────── */
+  .slidebar__slot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text);
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    /* 红石亮度映射：light 0–15 → factor 0–1（只影响高光，不影响材质） */
+    --light-factor: calc(
+      var(--slot-light, 15) / var(--redstone-light-max, 15)
+    );
+  }
+
+  .slidebar__slot::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: var(--slot-accent, var(--color-slot-dot));
+    opacity: 0.55;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .slidebar__slot:hover::before {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+
+  .slidebar__slot[aria-current='page']::before {
+    opacity: 1;
+    transform: scale(1.3);
+    box-shadow: 0 0 calc(4px + 6px * var(--light-factor))
+      var(--slot-accent, var(--color-accent));
+  }
+
+  .slidebar__slot:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slidebar,
+    .slidebar__slot::before {
+      transition: none;
+    }
+  }
+</style>

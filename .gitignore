@@ -1,0 +1,37 @@
+# 依赖
+node_modules/
+
+# Astro 构建与缓存
+dist/
+.astro/
+.cache/
+.output/
+
+# 本地 npm 缓存（沙箱环境安装依赖时使用）
+.npm-cache/
+
+# 环境变量
+.env
+.env.*
+!.env.example
+
+# 日志
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 本地预览截图 / 浏览器配置 / 测试脚本
+.preview/
+
+# 部署平台本地目录
+.vercel/
+.netlify/
+.turbo/

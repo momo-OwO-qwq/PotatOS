@@ -1,0 +1,202 @@
+---
+/**
+ * SiteHeader
+ * ------------------------------------------------------------
+ * 全站固定顶栏：CozyUI+ 物品槽品牌图标 + 居中五档位导航 + 主题切换。
+ * - 品牌图标使用 ServerIcon（统一路径 SITE.icon）并套 CozyUI+ 物品槽贴图；
+ * - 导航本体见 NavSlidebar，当前档位由 Astro.url.pathname 自动匹配；
+ * - 页面内容通过 BaseLayout 的 .page 容器为固定顶栏留出空间。
+ */
+import { SITE } from '../data/site';
+import NavSlidebar from './NavSlidebar.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import ServerIcon from './ServerIcon.astro';
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-header__brand" href="/" aria-label={`${SITE.name} 首页`}>
+      <span class="site-header__mark" aria-hidden="true">
+        <ServerIcon size={32} />
+      </span>
+      <span class="site-header__name">PotatOS</span>
+    </a>
+
+    <NavSlidebar />
+
+    <div class="site-header__actions">
+      <a
+        class="site-header__github"
+        href={SITE.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="PotatOS GitHub 仓库"
+        title="GitHub 仓库"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+          ></path>
+        </svg>
+      </a>
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: var(--z-topbar);
+    /* 跨页时顶栏保持固定，页面内容单独横向滑动 */
+    view-transition-name: site-header;
+    height: var(--topbar-height);
+    border-bottom: var(--border-width-thin) solid var(--color-hairline);
+    background: linear-gradient(
+      180deg,
+      var(--color-header-bg),
+      var(--color-header-bg-fade)
+    );
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    backdrop-filter: blur(14px) saturate(120%);
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out);
+  }
+
+  .site-header__inner {
+    display: grid;
+    /*
+     * 中间列固定为导航最大宽度，两侧等分：
+     * 导航严格居中，品牌与主题按钮分居两端。
+     */
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, var(--slidebar-max-width))
+      minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+    width: 100%;
+    max-width: var(--layout-max-width);
+    height: 100%;
+    margin-inline: auto;
+    padding-inline: var(--topbar-padding-x);
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    justify-self: start;
+    color: var(--color-text);
+    font-size: 1.125rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  /* CozyUI+ 物品槽贴图作为品牌图标底框 */
+  .site-header__mark {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    background-image: var(--texture-slot);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    filter: var(--filter-icon);
+  }
+
+  .site-header__name {
+    line-height: 1;
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: 8px;
+  }
+
+  /* 右上角 GitHub 标记：与主题切换共用 CozyUI+ 物品槽底框 */
+  .site-header__github {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    color: var(--color-text-secondary);
+    background-color: transparent;
+    background-image: var(--texture-slot);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    text-decoration: none;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out),
+      filter var(--duration-fast) var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .site-header__github:hover {
+    color: var(--color-text);
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+  }
+
+  .site-header__github:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header__github {
+      transition: none;
+    }
+
+    .site-header__github:hover {
+      transform: none;
+    }
+  }
+
+  .site-header :global(.slidebar) {
+    width: 100%;
+    justify-self: center;
+  }
+
+  @media (max-width: 900px) {
+    /* 中等宽度：品牌只留图标，给居中导航让位 */
+    .site-header__name {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .site-header__inner {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-2);
+    }
+
+    .site-header__mark {
+      width: 48px;
+      height: 48px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    /* 极窄屏：让导航有足够宽度容纳 5 个档位与滑钮 */
+    .site-header__brand {
+      display: none;
+    }
+
+    .site-header__inner {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+</style>

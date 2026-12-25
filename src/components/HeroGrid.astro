@@ -1,0 +1,91 @@
+---
+/**
+ * HeroGrid
+ * ------------------------------------------------------------
+ * 鼠标网格聚光：按 Leaf 官网（Winds-Studio/Leaf-website）的 HeroGrid 实现改写：
+ * - 固定 32px 网格铺在 Hero 内，网格本身不移动；
+ * - 只用 radial-gradient(180px circle at var(--x) var(--y)) 遮罩揭示鼠标附近；
+ * - 监听父级 Hero 的 pointermove，仅响应鼠标（pointerType === "mouse"）；
+ * - 离开 Hero 时淡出，不占用整页重绘。
+ * 颜色使用当前页面主题色（--page-accent），与导航高光保持一致。
+ */
+---
+
+<div class="hero-grid" data-hero-grid aria-hidden="true">
+  <div class="hero-grid__glow" data-hero-grid-glow></div>
+</div>
+
+<script>
+  const grid = document.querySelector<HTMLElement>('[data-hero-grid]');
+  const glow = grid?.querySelector<HTMLElement>('[data-hero-grid-glow]');
+  const section = grid?.parentElement;
+
+  if (grid && glow && section) {
+    const move = (event: PointerEvent): void => {
+      if (event.pointerType !== 'mouse') {
+        return;
+      }
+      const rect = section.getBoundingClientRect();
+      glow.style.setProperty('--x', `${event.clientX - rect.left}px`);
+      glow.style.setProperty('--y', `${event.clientY - rect.top}px`);
+      glow.style.opacity = '1';
+    };
+
+    const leave = (): void => {
+      glow.style.opacity = '0';
+    };
+
+    section.addEventListener('pointermove', move);
+    section.addEventListener('pointerleave', leave);
+  }
+</script>
+
+<style>
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .hero-grid__glow {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(
+        color-mix(in oklab, var(--page-accent) 55%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--page-accent) 55%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 32px 32px;
+    /*
+     * 与 body::before 的背景网格使用同一套 fixed + center top 定位，
+     * 保证聚光里的 32px 网格线与页面背景网格完全重合，而不是随 Hero 偏移。
+     */
+    background-attachment: fixed;
+    background-position: center top;
+    -webkit-mask-image: radial-gradient(
+      180px circle at var(--x, 50%) var(--y, 50%),
+      #000,
+      transparent
+    );
+    mask-image: radial-gradient(
+      180px circle at var(--x, 50%) var(--y, 50%),
+      #000,
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 300ms var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-grid__glow {
+      display: none;
+    }
+  }
+</style>

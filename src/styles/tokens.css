@@ -1,0 +1,326 @@
+/**
+ * PotatOS · 全局设计 Token
+ * ============================================================
+ * 本轮方向：CozyUI+ 材质 × Minecraft 染料色 × leafmc.one 式排版
+ *
+ * 约定：
+ * - 原始色（--mc-*）是 MC 16 色染料色板，组件只引用语义变量；
+ * - 页面主色由 <html data-theme="dark|light"> 切换，默认暗色；
+ * - 每个板块在 src/data/slots.ts 中声明 accent（MC 染料色），
+ *   BaseLayout 将其写入 body 的 --page-accent / --page-accent-ink，
+ *   供徽章、面板、导航高光与鼠标聚光网格联动；
+ * - 材质来自 CozyUI+（Fogg05，GPLv3），已按主题 / 用途重新着色，
+ *   文件位于 public/textures/cozyui/，许可证随文件一并保留；
+ * - 背景保留 32px 细网格，并用 --page-accent 做低透明度聚光（见 BaseLayout）。
+ */
+
+/* ── 0. Minecraft 16 色染料色板 ──────────────────────────── */
+:root {
+  --mc-white: #f9fffe;
+  --mc-orange: #f9801d;
+  --mc-magenta: #c74ebd;
+  --mc-light-blue: #3ab3da;
+  --mc-yellow: #fed83d;
+  --mc-lime: #80c71f;
+  --mc-pink: #f38baa;
+  --mc-gray: #474f52;
+  --mc-light-gray: #9d9d97;
+  --mc-cyan: #169c9c;
+  --mc-purple: #8932b8;
+  --mc-blue: #3c44aa;
+  --mc-brown: #835432;
+  --mc-green: #5e7c16;
+  --mc-red: #b02e26;
+  --mc-black: #1d1d21;
+  --mc-redstone-glow: #c32c1f;
+
+  /* ── CozyUI+ 材质（已重新着色，按用途命名） ─────────────── */
+  --texture-button-dark: url('/textures/cozyui/button-dark.png');
+  --texture-button-light: url('/textures/cozyui/button-light.png');
+  --texture-button-red: url('/textures/cozyui/button-red.png');
+  --texture-button-blue: url('/textures/cozyui/button-blue.png');
+  --texture-button-gold: url('/textures/cozyui/button-gold.png');
+  --texture-button-green: url('/textures/cozyui/button-green.png');
+  --texture-button-purple: url('/textures/cozyui/button-purple.png');
+  --texture-slider-dark: url('/textures/cozyui/slider-dark.png');
+  --texture-slider-light: url('/textures/cozyui/slider-light.png');
+  --texture-handle: url('/textures/cozyui/handle-gold-horizontal.png');
+  --texture-slot-dark: url('/textures/cozyui/slot-dark.png');
+  --texture-slot-light: url('/textures/cozyui/slot-light.png');
+}
+
+/* ── 1. 暗色主题：MC 黑 + 染料色环境光 ────────────────────── */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* 页面 / 容器层级（MC 黑系，不再是灰蒙纯黑） */
+  /* 暗色不再是“越深越高级”：基底略提亮，面板比基底更亮，避免压抑 */
+  --color-bg: #1f2026;
+  --color-bg-elevated: #262732;
+  --color-surface: #2a2b36;
+  --color-surface-2: #30313c;
+  --color-surface-hover: #383a47;
+
+  /* 发丝线与文字 */
+  --color-hairline: rgba(249, 255, 254, 0.12);
+  --color-hairline-strong: rgba(249, 255, 254, 0.22);
+  --color-text: #f9fffe;
+  --color-text-secondary: #d2d5d2;
+  --color-text-muted: #a8aea8;
+
+  /* 链接 / 主强调 */
+  --color-link: #ff9b86;
+  --color-link-hover: #ffc2b3;
+  --color-accent: #fed83d;
+  --color-accent-ink: #1d1d21;
+  --color-accent-2: #b02e26;
+  --color-accent-2-ink: #f9fffe;
+  --color-on-accent: #f9fffe;
+  --color-focus-ring: #fed83d;
+  /* 鼠标选中文字时的底色：MC 金（黄）；文字用深色保证对比度 */
+  --color-selection-bg: #fed83d;
+  --color-selection-fg: #1d1d21;
+  /* 赞助金额等“钱”的信息使用 MC 金 */
+  --color-amount: #fed83d;
+  /* 面板填充色：与赞助卡片、时间线节点外圈共用同一表面色 */
+  --color-panel-bg: var(--color-surface);
+
+  /* 背景只保留细网格；不再叠加多色环境光，避免“脏乱” */
+  --color-grid-line: rgba(249, 255, 254, 0.07);
+
+  /* 顶栏 */
+  --color-header-bg: rgba(31, 32, 38, 0.86);
+  --color-header-bg-fade: rgba(31, 32, 38, 0.62);
+
+  /* 导航刻度 / 小字胶囊 */
+  --color-slot-dot: rgba(249, 255, 254, 0.25);
+  --color-slot-dot-hover: rgba(249, 255, 254, 0.55);
+  --color-label-bg: #262630;
+  --color-label-border: rgba(249, 255, 254, 0.16);
+  --color-label-text: #f9fffe;
+
+  /* 图标 / 相册 */
+  --filter-icon: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+  --filter-knob: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
+  --filter-nav: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.42));
+  --filter-gallery: saturate(0.95) brightness(0.95) contrast(1.02);
+
+  --color-gallery-border: rgba(249, 255, 254, 0.16);
+  --color-gallery-vignette: rgba(8, 8, 10, 0.45);
+  --color-gallery-meta: #d2d5d2;
+  --color-gallery-control-bg: rgba(38, 39, 50, 0.82);
+  --color-gallery-control-border: rgba(249, 255, 254, 0.2);
+  --color-gallery-dot: rgba(249, 255, 254, 0.35);
+
+  /* 阴影 */
+  --shadow-soft: 0 2px 6px rgba(0, 0, 0, 0.35);
+
+  /* 当前主题的 CozyUI+ 材质别名 */
+  --texture-nav: var(--texture-button-dark);
+  --texture-rail: var(--texture-slider-dark);
+  --texture-slot: var(--texture-slot-dark);
+}
+
+/* ── 2. 亮色主题：象牙纸感 + 染料色 ──────────────────────── */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-bg: #f7f5ef;
+  --color-bg-elevated: #fcfbf7;
+  --color-surface: #f2efe7;
+  --color-surface-2: #ece8de;
+  --color-surface-hover: #e8e4d9;
+
+  --color-hairline: rgba(29, 29, 33, 0.1);
+  --color-hairline-strong: rgba(29, 29, 33, 0.18);
+  --color-text: #1d1d21;
+  --color-text-secondary: #474f52;
+  --color-text-muted: #6b7280;
+
+  --color-link: #b02e26;
+  --color-link-hover: #8e211b;
+  --color-accent: #b02e26;
+  --color-accent-ink: #f9fffe;
+  --color-accent-2: #d9a51a;
+  --color-accent-2-ink: #1d1d21;
+  --color-on-accent: #f9fffe;
+  --color-focus-ring: #b02e26;
+  --color-selection-bg: #fed83d;
+  --color-selection-fg: #1d1d21;
+
+  --color-grid-line: rgba(29, 29, 33, 0.06);
+  --color-header-bg: rgba(247, 245, 239, 0.86);
+  --color-header-bg-fade: rgba(247, 245, 239, 0.62);
+  --color-panel-bg: var(--color-surface);
+  --color-amount: #9a7300;
+
+  --color-slot-dot: rgba(29, 29, 33, 0.25);
+  --color-slot-dot-hover: rgba(29, 29, 33, 0.55);
+  --color-label-bg: #fcfbf7;
+  --color-label-border: rgba(29, 29, 33, 0.16);
+  --color-label-text: #1d1d21;
+
+  --filter-icon: drop-shadow(0 6px 14px rgba(29, 29, 33, 0.18));
+  --filter-knob: drop-shadow(0 3px 5px rgba(29, 29, 33, 0.25));
+  --filter-nav: drop-shadow(0 5px 14px rgba(29, 29, 33, 0.12));
+  --filter-gallery: saturate(1) brightness(1.01) contrast(1.01);
+
+  --color-gallery-border: rgba(29, 29, 33, 0.12);
+  --color-gallery-vignette: rgba(29, 29, 33, 0.1);
+  --color-gallery-meta: #474f52;
+  --color-gallery-control-bg: rgba(252, 251, 247, 0.86);
+  --color-gallery-control-border: rgba(29, 29, 33, 0.18);
+  --color-gallery-dot: rgba(29, 29, 33, 0.25);
+
+  --shadow-soft: 0 2px 6px rgba(29, 29, 33, 0.08);
+
+  --texture-nav: var(--texture-button-light);
+  --texture-rail: var(--texture-slider-light);
+  --texture-slot: var(--texture-slot-light);
+}
+
+/* ── 3. 字体与排版：参考 leafmc.one 的克制比例 ───────────── */
+:root {
+  --font-sans:
+    'Inter Variable', 'Noto Sans SC Variable', ui-sans-serif, system-ui,
+    -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* 主视觉不再用 7rem 压小正文，logo 才是主角 */
+  --font-size-display: clamp(3.75rem, 8vw, 7rem);
+  --font-size-page-title: clamp(2.5rem, 5vw, 4rem);
+  --font-size-h2: clamp(2rem, 4vw, 3.25rem);
+  --font-size-h3: clamp(1.25rem, 1.8vw, 1.5rem);
+  --font-size-lead: clamp(1rem, 1.3vw, 1.125rem);
+  --font-size-body: 0.9375rem;
+  --font-size-small: 0.8125rem;
+  --font-size-label: 0.75rem;
+  --font-size-kicker: 0.75rem;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-heavy: 800;
+
+  --line-height-display: 1.02;
+  --line-height-heading: 1.15;
+  --line-height-body: 1.7;
+
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.025em;
+  --tracking-kicker: 0.12em;
+  --letter-spacing-label: 0.04em;
+}
+
+/* ── 4. 尺寸、布局与动效 ─────────────────────────────────── */
+:root {
+  --pixel: 4px;
+  --pixel-half: calc(var(--pixel) / 2);
+  --pixel-2: calc(var(--pixel) * 2);
+  --pixel-4: calc(var(--pixel) * 4);
+  --pixel-8: calc(var(--pixel) * 8);
+  --pixel-16: calc(var(--pixel) * 16);
+
+  --border-width-thin: 1px;
+  --border-width: 2px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --radius-rail: 8px;
+
+  /* 顶栏 + CozyUI+ 导航（外壳贴图 + 内凹导轨 + 金色手柄滑钮） */
+  --topbar-height: 72px;
+  --topbar-padding-x: var(--page-gutter);
+  --slidebar-max-width: 420px;
+  --slidebar-height: 56px;
+  --slidebar-padding-y: 8px;
+  --slidebar-padding-x: 20px;
+  --slidebar-slot-count: 5;
+  --knob-width: 60px;
+  --knob-height: 32px;
+  --slot-label-offset: 8px;
+  --slot-label-font-size: 0.75rem;
+
+  /* 编辑排版布局 */
+  --page-gutter: clamp(20px, 4vw, 48px);
+  --content-max-width: 1120px;
+  --layout-max-width: calc(
+    var(--content-max-width) + var(--page-gutter) + var(--page-gutter)
+  );
+  --section-padding: clamp(56px, 8vw, 104px);
+
+  /* 首页大 logo：均为 16 的整数倍，保证像素图标锐利 */
+  --hero-icon-size: 320px;
+  --gallery-max-height: 420px;
+
+  /* 间距刻度 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* 层级：背景 0 / 页面内容 10 / 顶栏 100 */
+  --z-background: 0;
+  --z-content: 10;
+  --z-label: 120;
+  --z-topbar: 100;
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-instant: 80ms;
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 360ms;
+  --duration-gallery: 700ms;
+
+  --motion-spring-stiffness: 320;
+  --motion-spring-damping: 28;
+  --motion-spring-mass: 1;
+
+  --image-rendering-pixelated: pixelated;
+  --redstone-light-max: 15;
+}
+
+/* ── 5. 响应式：窄屏收紧顶栏、导航与首页 logo ─────────────── */
+@media (max-width: 900px) {
+  :root {
+    --hero-icon-size: 224px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --topbar-height: 60px;
+    --slidebar-height: 48px;
+    --slidebar-padding-y: 6px;
+    --slidebar-padding-x: 10px;
+    --knob-width: 40px;
+    --knob-height: 28px;
+    --hero-icon-size: 176px;
+    --page-gutter: 20px;
+    --section-padding: 56px;
+  }
+}
+
+@media (max-width: 380px) {
+  :root {
+    --slidebar-height: 46px;
+    --knob-width: 32px;
+    --knob-height: 26px;
+  }
+}

@@ -1,0 +1,192 @@
+---
+/**
+ * 日志页
+ * ------------------------------------------------------------
+ * 时间线设计：左侧竖线 + 彩色节点 + 日期 / 变更类型标签 / 一句话说明。
+ * 不同变更类型使用不同 MC 染料色：新增=青柠、优化=钻石蓝、修复=红石红、废弃=浅灰。
+ * 主题色（页面聚光与徽章）仍为 MC 紫。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import CozyPanel from '../components/CozyPanel.astro';
+import { logEntries } from '../data/logs';
+---
+
+<BaseLayout
+  title="日志 — PotatOS"
+  description="PotatOS 服务器更新与修复日志。"
+  accent="#8932B8"
+  accentInk="#F9FFFE"
+>
+  <main class="content-page">
+    <PageIntro
+      index="04"
+      kicker="LOG"
+      title="日志"
+      lead="服务器的更新与修复，按时间倒序记录。"
+    />
+
+    <section class="content-section" aria-label="更新日志">
+      <CozyPanel class="log-panel" reveal={false}>
+        <p class="timeline__year" data-reveal>2026</p>
+
+        <ol class="timeline">
+          {
+            logEntries.map((entry, index) => (
+              <li
+                class="timeline__item"
+                data-tag={entry.tag}
+                data-reveal
+                style={`--reveal-delay: ${60 + index * 60}ms;`}
+              >
+                <span class="timeline__dot" aria-hidden="true"></span>
+                <time class="timeline__date" datetime={entry.date}>
+                  {entry.dateLabel}
+                </time>
+                <div class="timeline__content">
+                  <span class="timeline__tag">{entry.tag}</span>
+                  <p class="timeline__text">{entry.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </CozyPanel>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .timeline__year {
+    margin: 0 0 var(--space-6);
+    color: var(--color-text-muted);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: var(--font-weight-heavy);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    opacity: 0.55;
+  }
+
+  .timeline {
+    position: relative;
+    margin: 0;
+    padding: 0 0 0 30px;
+    list-style: none;
+  }
+
+  /* 时间线主线：从页面主题色渐隐到发丝线 */
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 8px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(
+      180deg,
+      var(--page-accent) 0%,
+      var(--color-hairline-strong) 55%,
+      transparent 100%
+    );
+    opacity: 0.75;
+  }
+
+  .timeline__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 18px;
+  }
+
+  .timeline__item:last-child {
+    padding-bottom: 0;
+  }
+
+  /* 节点：颜色由变更类型决定 */
+  .timeline__dot {
+    position: absolute;
+    top: 4px;
+    left: -27px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--tag-color);
+    box-shadow:
+      0 0 0 4px var(--color-panel-bg),
+      0 0 0 7px color-mix(in srgb, var(--tag-color) 22%, transparent);
+  }
+
+  /* 日期在左，标签紧贴说明文字：一行内读完，缩短行距 */
+  .timeline__content {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .timeline__date {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  .timeline__tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--tag-color);
+    color: var(--tag-ink);
+    font-size: var(--font-size-kicker);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+  }
+
+  .timeline__text {
+    margin: 0;
+    flex: 1;
+    min-width: 180px;
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+    line-height: 1.6;
+  }
+
+  /* 不同变更类型使用不同 MC 染料色 */
+  .timeline__item[data-tag='新增'] {
+    --tag-color: var(--mc-lime);
+    --tag-ink: var(--mc-black);
+  }
+
+  .timeline__item[data-tag='优化'] {
+    --tag-color: var(--mc-light-blue);
+    --tag-ink: var(--mc-black);
+  }
+
+  .timeline__item[data-tag='修复'] {
+    --tag-color: var(--mc-red);
+    --tag-ink: var(--mc-white);
+  }
+
+  .timeline__item[data-tag='废弃'] {
+    --tag-color: var(--mc-light-gray);
+    --tag-ink: var(--mc-black);
+  }
+
+  @media (max-width: 720px) {
+    .timeline__item {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .timeline__content {
+      gap: 8px;
+    }
+  }
+</style>

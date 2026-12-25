@@ -1,0 +1,136 @@
+---
+/**
+ * SiteFooter
+ * ------------------------------------------------------------
+ * 全站页脚：品牌一句话、内容页链接、QQ 群与 CozyUI+ 材质署名。
+ * 页脚链接前的小圆点使用各板块的 MC 染料主题色。
+ */
+import { SITE } from '../data/site';
+import { slots } from '../data/slots';
+
+const pageLinks = slots.filter((slot) => slot.id !== 'home');
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <p class="site-footer__name">PotatOS</p>
+      <p>一个为生电与术力口打造的 Minecraft 服务器</p>
+    </div>
+
+    <nav class="site-footer__nav" aria-label="页脚导航">
+      {
+        pageLinks.map((slot) => (
+          <a href={slot.href} style={`--link-accent: ${slot.accent};`}>
+            <span class="site-footer__dot" aria-hidden="true"></span>
+            {slot.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="site-footer__meta">
+      <p>QQ {SITE.qqGroup}</p>
+      <p>© 2026 PotatOS</p>
+      <p>
+        UI 材质：
+        <a
+          href="https://github.com/Fogg05/CozyUI-Plus"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          CozyUI+ by Fogg05
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    width: 100%;
+    margin-top: auto;
+    padding-block: var(--space-8) var(--space-10);
+    border-top: var(--border-width-thin) solid var(--color-hairline);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+  }
+
+  .site-footer__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-8);
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+  }
+
+  .site-footer__brand p,
+  .site-footer__meta p {
+    margin: 0;
+  }
+
+  .site-footer__name {
+    margin-bottom: 4px !important;
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.02em;
+  }
+
+  .site-footer__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+
+  .site-footer__nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .site-footer__nav a:hover {
+    color: var(--color-link);
+  }
+
+  .site-footer__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--link-accent);
+  }
+
+  .site-footer__meta {
+    justify-self: end;
+    text-align: right;
+    line-height: 1.9;
+  }
+
+  .site-footer__meta a {
+    color: var(--color-text-secondary);
+    text-decoration-color: var(--color-hairline-strong);
+    text-underline-offset: 3px;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .site-footer__meta a:hover {
+    color: var(--color-link);
+  }
+
+  @media (max-width: 820px) {
+    .site-footer__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+
+    .site-footer__meta {
+      justify-self: start;
+      text-align: left;
+    }
+  }
+</style>

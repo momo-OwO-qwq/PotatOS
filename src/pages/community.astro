@@ -1,0 +1,82 @@
+---
+/**
+ * 社区页
+ * ------------------------------------------------------------
+ * 从首页拆出的独立内容页：QQ 群入口与轻快、有温度的引导文案。
+ * 主题色使用 MC 黄绿（绿宝石/青柠色）。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import CozyPanel from '../components/CozyPanel.astro';
+import CozyButton from '../components/CozyButton.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="社区 — PotatOS"
+  description="加入 PotatOS 的 QQ 群，和大家一起聊天、联机、反馈问题。"
+  accent="#80C71F"
+  accentInk="#1D1D21"
+>
+  <main class="content-page">
+    <PageIntro
+      index="03"
+      kicker="COMMUNITY"
+      title="来群里坐坐吧"
+      lead="有问题、想找人联机，或者只是想看看大家在聊什么，都欢迎来 QQ 群坐坐嗷~"
+    />
+
+    <section class="content-section" aria-labelledby="qq-title">
+      <CozyPanel class="community-panel">
+        <p class="community-panel__label">QQ GROUP</p>
+        <h2 class="community-panel__number" id="qq-title">{SITE.qqGroup}</h2>
+        <p class="community-panel__text">
+          遇到问题、想约人一起玩，或者只是想打个招呼，都可以直接加群。群里见嗷~
+        </p>
+        <div class="community-panel__actions">
+          <CozyButton
+            href={SITE.qqGroupUrl}
+            color="green"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            加入 QQ 群
+          </CozyButton>
+        </div>
+      </CozyPanel>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .community-panel__label {
+    margin: 0 0 var(--space-3);
+    color: var(--page-accent);
+    font-size: var(--font-size-kicker);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-kicker);
+    text-transform: uppercase;
+  }
+
+  .community-panel__number {
+    margin: 0;
+    color: var(--color-text);
+    font-size: clamp(2.75rem, 7vw, 5.5rem);
+    font-weight: var(--font-weight-heavy);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .community-panel__text {
+    max-width: 44ch;
+    margin-top: var(--space-5);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+
+  .community-panel__actions {
+    margin-top: var(--space-6);
+  }
+</style>

@@ -1,0 +1,422 @@
+---
+/**
+ * BaseLayout
+ * ------------------------------------------------------------
+ * 全站页面外壳：文档头、主题初始化、固定顶栏、页脚、网格背景与鼠标聚光。
+ * - 所有页面共用 SiteHeader / SiteFooter，避免重复基础结构；
+ * - 通过 accent / accentInk 把当前板块的 MC 染料主题色写入 body，
+ *   供页面徽章、面板强调线、导航高光与聚光网格联动；
+ * - 背景保留 32px 细网格，并叠加低透明度 MC 染料环境光（见下方注释）。
+ */
+import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/noto-sans-sc/index.css';
+import '../styles/tokens.css';
+import { SITE } from '../data/site';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+interface Props {
+  /** 页面标题，默认使用站点标题 */
+  title?: string;
+  /** 页面描述，用于 SEO / OG */
+  description?: string;
+  /** 当前板块的 MC 染料主题色 */
+  accent?: string;
+  /** 主题色上的文字颜色（浅色/深色） */
+  accentInk?: string;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  accent = '#FED83D',
+  accentInk = '#1D1D21',
+} = Astro.props;
+
+/**
+ * OG 图需要绝对地址；在 astro.config 中配置 site 后会自动拼接域名，
+ * 未配置时退回相对路径（本地预览可用）。
+ */
+const ogImage = Astro.site ? new URL(SITE.ogImage, Astro.site).href : SITE.ogImage;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1d1d21" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- 站点图标：统一来自 SITE.icon，替换服务器图标时只需改 src/data/site.ts -->
+    <link rel="icon" href={SITE.favicon} sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href={SITE.iconSmall} />
+    <link rel="icon" type="image/png" sizes="64x64" href={SITE.icon} />
+    <link rel="apple-touch-icon" href={SITE.appleTouchIcon} />
+
+    <!-- Open Graph / Twitter：OG 图由 public/og-image.png 提供 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PotatOS — 一个为生电与术力口打造的 Minecraft 服务器" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <title>{title}</title>
+
+    <!--
+      主题初始化：在样式绘制前读取 localStorage，避免亮色用户看到暗色闪烁。
+      默认暗色；仅当用户明确选择 light 时切换为亮色。
+    -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('potatoos-theme');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', theme === 'light' ? '#f7f5ef' : '#1d1d21');
+          }
+        } catch (error) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+        // 导航翻页方向：由滑钮点击 / 拖拽写入 sessionStorage，
+        // 新页面在绘制前恢复成 --vt-direction，让页面内容跟着滑钮方向横向滑动。
+        try {
+          var navDirection = sessionStorage.getItem('potatos-nav-direction');
+          if (navDirection === 'left' || navDirection === 'right') {
+            document.documentElement.style.setProperty(
+              '--vt-direction',
+              navDirection === 'right' ? '1' : '-1',
+            );
+            sessionStorage.removeItem('potatos-nav-direction');
+            window.setTimeout(function () {
+              document.documentElement.style.removeProperty('--vt-direction');
+            }, 900);
+          }
+        } catch (error) {}
+        // 提前标记“启用显示动效”，避免滚动显现元素在首帧闪烁
+        try {
+          if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('has-reveal');
+          }
+        } catch (error) {}
+        // 安全兜底：如果 reveal 脚本未能执行，3 秒后直接显示全部内容
+        window.setTimeout(function () {
+          if (!document.documentElement.hasAttribute('data-reveal-ready')) {
+            document
+              .querySelectorAll('[data-reveal]')
+              .forEach(function (element) {
+                element.classList.add('is-visible');
+              });
+          }
+        }, 3000);
+      })();
+    </script>
+  </head>
+  <body style={`--page-accent: ${accent}; --page-accent-ink: ${accentInk};`}>
+    <SiteHeader />
+
+    <div class="page">
+      <slot />
+      <SiteFooter />
+    </div>
+
+    <script>
+      import '../scripts/reveal';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  /* ── 全局重置 ───────────────────────────────────────────── */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-height: 100%;
+    background-color: var(--color-bg);
+    scroll-behavior: smooth;
+    /* 锚点跳转时不要被固定顶栏遮住 */
+    scroll-padding-top: calc(var(--topbar-height) + 16px);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    /* Hero 需要 100vw 满幅铺开；裁掉滚动条宽度带来的横向溢出 */
+    overflow-x: clip;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background-color: var(--color-bg);
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out);
+  }
+
+  /*
+   * 背景：只保留 32px 细网格。
+   * 不再叠加多色环境光——之前的多层 radial-gradient 会让暗色背景显得脏乱。
+   * 首页 Hero 内的鼠标网格聚光由 HeroGrid.astro 实现。
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-background);
+    pointer-events: none;
+    background-color: var(--color-bg);
+    background-image:
+      linear-gradient(var(--color-grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-grid-line) 1px, transparent 1px);
+    background-size: 32px 32px, 32px 32px;
+    background-repeat: repeat, repeat;
+    background-position: center top;
+  }
+
+  /* 页面容器：为固定顶栏留出空间；页脚由 .page 的 flex 推到最底部 */
+  .page {
+    position: relative;
+    z-index: var(--z-content);
+    /* 跨页时页面内容单独横向滑动，顶栏与背景保持不动 */
+    view-transition-name: page-content;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--layout-max-width);
+    min-height: 100dvh;
+    margin-inline: auto;
+    padding: calc(var(--topbar-height) + clamp(20px, 3vw, 40px))
+      var(--page-gutter) 0;
+  }
+
+  .page > main {
+    flex: 1;
+  }
+
+  /* 独立内容页的通用排版：页头之后按 section 纵向排列 */
+  .content-page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .content-section {
+    padding-bottom: var(--section-padding);
+  }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .content-grid--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 900px) {
+    .content-grid,
+    .content-grid--two {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  ::selection {
+    color: var(--color-selection-fg);
+    background-color: var(--color-selection-bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    body {
+      transition: none;
+    }
+  }
+
+  /* ── 跨页面平滑过渡：View Transitions API（支持的浏览器自动生效） ── */
+  @view-transition {
+    navigation: auto;
+  }
+
+  /*
+   * 页面内容跟着滑钮方向横向滑动：
+   * - --vt-direction 由新页面首屏脚本根据导航方向设置（右 +1 / 左 -1）；
+   * - 旧页面朝滑钮方向滑出，新页面从反方向滑入；
+   * - 顶栏（site-header）和背景保持不动，滑钮（nav-knob）单独做共享元素位移。
+   */
+  @keyframes page-content-out {
+    to {
+      opacity: 0;
+      transform: translateX(calc(var(--vt-direction, 0) * 64px));
+    }
+  }
+
+  @keyframes page-content-in {
+    from {
+      opacity: 0;
+      transform: translateX(calc(var(--vt-direction, 0) * -64px));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  ::view-transition-group(page-content) {
+    animation-duration: 620ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-old(page-content) {
+    animation: page-content-out 460ms var(--ease-out) both;
+  }
+
+  ::view-transition-new(page-content) {
+    animation: page-content-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  ::view-transition-group(site-header) {
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  /*
+   * 导航滑钮在跨页时是共享元素：
+   * 旧页滑钮 → 新页滑钮，用 620ms 的缓动横向滑动；
+   * 页面内容同时淡入淡出，切换节奏跟着滑钮走。
+   */
+  ::view-transition-group(nav-knob) {
+    animation-duration: 620ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-old(nav-knob),
+  ::view-transition-new(nav-knob) {
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  /*
+   * 主题切换：新主题从右上角主题按钮的中心以圆形 clip-path 逐渐铺满页面。
+   * 主题切换期间临时取消滑钮的 view-transition-name，让滑钮留在 root 里一起被圆形揭开。
+   */
+  @keyframes theme-reveal {
+    from {
+      clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%));
+    }
+    to {
+      clip-path: circle(
+        var(--theme-radius, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%)
+      );
+    }
+  }
+
+  html.is-theme-transition .knob,
+  html.is-theme-transition .site-header,
+  html.is-theme-transition .page {
+    view-transition-name: none;
+  }
+
+  html.is-theme-transition::view-transition-old(root),
+  html.is-theme-transition::view-transition-new(root) {
+    mix-blend-mode: normal;
+  }
+
+  html.is-theme-transition::view-transition-old(root) {
+    animation: none;
+  }
+
+  html.is-theme-transition::view-transition-new(root) {
+    clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%));
+    animation: theme-reveal 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /*
+   * 文字显示动效：
+   * 首屏脚本先给 html 加 .has-reveal（在绘制前隐藏待显现元素，避免闪烁），
+   * src/scripts/reveal.ts 在元素进入视口后添加 .is-visible。
+   * 关闭动效时不加 .has-reveal，内容直接可见。
+   */
+  html.has-reveal [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 600ms var(--ease-out),
+      transform 600ms var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  html.has-reveal [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root),
+    ::view-transition-group(page-content),
+    ::view-transition-old(page-content),
+    ::view-transition-new(page-content),
+    ::view-transition-group(site-header),
+    ::view-transition-group(nav-knob),
+    ::view-transition-old(nav-knob),
+    ::view-transition-new(nav-knob) {
+      animation: none;
+    }
+
+    html.has-reveal [data-reveal] {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+</style>

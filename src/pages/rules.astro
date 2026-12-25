@@ -1,0 +1,81 @@
+---
+/**
+ * 服务器规则页
+ * ------------------------------------------------------------
+ * 从指南页拆出的独立阅读页；指南页只保留入口卡片与按钮。
+ * 规则内容仍来自 src/data/guide.ts 的 ruleGroups。
+ * 主题色使用 MC 红石红，保持严肃、明确的阅读语气。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import CozyPanel from '../components/CozyPanel.astro';
+import { ruleGroups } from '../data/guide';
+---
+
+<BaseLayout
+  title="服务器规则 — PotatOS"
+  description="PotatOS 服务器规则：财产保护、言行规范、地形与建筑保护、网络安全与法律、游戏公平性。"
+  accent="#B02E26"
+  accentInk="#F9FFFE"
+>
+  <main class="content-page">
+    <PageIntro
+      index="03"
+      kicker="RULES"
+      title="服务器规则"
+      lead="以下规则适用于全体玩家。请在游玩前完整阅读并遵守。"
+    />
+
+    <section class="content-section" aria-label="服务器规则">
+      <CozyPanel accent="#B02E26" class="rules-panel">
+        <div class="rules-list">
+          {
+            ruleGroups.map((group) => (
+              <section class="rule-group">
+                <h3>{group.title}</h3>
+                <ul>
+                  {group.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          }
+        </div>
+      </CozyPanel>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .rules-list {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: 0;
+  }
+
+  .rule-group h3 {
+    margin: 0 0 var(--space-3);
+    color: var(--color-text);
+    font-size: 1.0625rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0;
+  }
+
+  .rule-group ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding-left: 1.25em;
+  }
+
+  .rule-group li {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-body);
+    line-height: 1.7;
+  }
+
+  .rule-group li::marker {
+    color: var(--color-link);
+  }
+</style>

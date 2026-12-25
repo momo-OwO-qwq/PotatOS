@@ -1,0 +1,88 @@
+---
+/**
+ * SlotLabel
+ * ------------------------------------------------------------
+ * 档位下方的小字标签：
+ * - 使用 CozyUI+ 按钮贴图作为迷你胶囊底，和导航材质统一；
+ * - 小圆点使用当前档位的 MC 染料主题色（--slot-accent）；
+ * - 默认隐藏；仅在滑动 / 交互期间由 slidebar.ts 加上 .is-visible。
+ */
+interface Props {
+  /** 档位名称 */
+  label: string;
+  /** 档位索引，供交互逻辑定位 */
+  index: number;
+}
+
+const { label, index } = Astro.props;
+---
+
+<span
+  class="slot-label"
+  data-slot-label
+  data-index={index}
+  aria-hidden="true"
+>
+  {label}
+</span>
+
+<style>
+  .slot-label {
+    /* 绝对定位在按钮下方，不占据导航栏内部空间 */
+    position: absolute;
+    top: calc(100% + var(--slot-label-offset));
+    left: 50%;
+    transform: translate(-50%, var(--pixel));
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 8px;
+    border: 0;
+    border-radius: 0;
+    color: var(--color-label-text);
+    background-color: transparent;
+    background-image: var(--texture-nav);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    filter: var(--filter-knob);
+    font-family: var(--font-sans);
+    font-size: var(--slot-label-font-size);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+    letter-spacing: var(--letter-spacing-label);
+    white-space: nowrap;
+    opacity: 0;
+    z-index: var(--z-label);
+    pointer-events: none;
+    user-select: none;
+    /*
+     * 隐藏态不设过渡：拖拽快速跨档时旧小字立即消失，避免多个小字同时可见；
+     * 显示态（.is-visible）才启用过渡，实现淡入 + 轻微上移。
+     */
+    transition: none;
+  }
+
+  /* 主题色小圆点：与导航刻度、滑钮高光使用同一颗 MC 染料色 */
+  .slot-label::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--slot-accent, var(--color-accent));
+    flex: none;
+  }
+
+  .slot-label.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-spring);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slot-label.is-visible {
+      transition: opacity var(--duration-fast) linear;
+    }
+  }
+</style>

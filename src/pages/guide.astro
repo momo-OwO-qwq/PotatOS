@@ -1,0 +1,89 @@
+---
+/**
+ * 指南页
+ * ------------------------------------------------------------
+ * 三个快速入口卡片：服务器介绍 / 帮助文档 / 服务器规则。
+ * 三个入口都改为“点击进入独立阅读页”，并各自带一个引导按钮；
+ * 服务器规则不再直接展开在本页，而是进入 /rules/。
+ * 主题色使用 MC 浅蓝（钻石色）。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import CozyPanel from '../components/CozyPanel.astro';
+import CozyButton from '../components/CozyButton.astro';
+import { guideCards } from '../data/guide';
+---
+
+<BaseLayout
+  title="指南 — PotatOS"
+  description="PotatOS 服务器指南：服务器介绍、帮助文档与服务器规则。"
+  accent="#3AB3DA"
+  accentInk="#1D1D21"
+>
+  <main class="content-page">
+    <PageIntro
+      index="02"
+      kicker="GUIDE"
+      title="指南"
+      lead="第一次来到 PotatOS？从这几件事开始。"
+    />
+
+    <section class="content-section" aria-label="快速入口">
+      <div class="content-grid">
+        {
+          guideCards.map((card, index) => (
+            <CozyPanel class="guide-card" revealDelay={index * 80}>
+              <div class="guide-card__content">
+                <p class="guide-card__index">{card.index}</p>
+                <h2 class="guide-card__title">{card.title}</h2>
+                <p class="guide-card__text">{card.text}</p>
+                <div class="guide-card__actions">
+                  <CozyButton href={card.href} color="blue">
+                    {card.cta}
+                  </CozyButton>
+                </div>
+              </div>
+            </CozyPanel>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .guide-card__content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .guide-card__index {
+    margin: 0 0 var(--space-3);
+    color: var(--page-accent);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+  }
+
+  .guide-card__title {
+    margin: 0 0 var(--space-3);
+    color: var(--color-text);
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.25;
+  }
+
+  .guide-card__text {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+
+  .guide-card__actions {
+    margin-top: auto;
+    padding-top: var(--space-5);
+  }
+</style>

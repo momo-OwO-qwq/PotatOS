@@ -1,0 +1,47 @@
+---
+/**
+ * ServerIcon
+ * ------------------------------------------------------------
+ * 服务器图标（MC 土豆 + 足立零头饰）。
+ * - 路径统一来自 src/data/site.ts 的 SITE.icon，替换图标只需改一处；
+ * - 使用 image-rendering: pixelated 保持像素边缘；
+ * - 尺寸可传数字（px）或 CSS 变量字符串（如 "var(--hero-icon-size)"），
+ *   便于在不同场景下做响应式尺寸。
+ */
+import { SITE } from '../data/site';
+
+interface Props {
+  /** 图标显示尺寸：数字按 px 处理，字符串原样作为 CSS 长度 */
+  size?: number | string;
+  /** 替代文本；装饰性图标保持空字符串 */
+  alt?: string;
+  /** 额外类名 */
+  class?: string;
+}
+
+const { size = 32, alt = '', class: className } = Astro.props;
+const sizeStyle = typeof size === 'number' ? `${size}px` : size;
+const attrSize = typeof size === 'number' ? size : undefined;
+---
+
+<img
+  src={SITE.icon}
+  width={attrSize}
+  height={attrSize}
+  alt={alt}
+  class:list={['server-icon', className]}
+  style={`--icon-size: ${sizeStyle}`}
+  draggable="false"
+/>
+
+<style>
+  .server-icon {
+    display: block;
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    image-rendering: var(--image-rendering-pixelated);
+    /* 统一做轻微去饱和 + 柔和投影，避免像直接贴上去的素材 */
+    filter: var(--filter-icon);
+  }
+</style>

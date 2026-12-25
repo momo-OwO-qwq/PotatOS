@@ -1,0 +1,83 @@
+---
+/**
+ * CozyPanel
+ * ------------------------------------------------------------
+ * 干净的平面面板：与赞助卡片同一套表面色 / 发丝边框 / 圆角，
+ * 不再使用 CozyUI+ 的斑驳 popup 贴图，避免大面积文字框显得脏。
+ * - accent 默认跟随页面的 --page-accent（MC 染料主题色），
+ *   在面板顶部画一条很细的强调线；
+ * - 面板内容通过 slot 传入，由具体页面决定排版。
+ */
+interface Props {
+  /** 顶部强调线颜色；默认跟随页面主题色 */
+  accent?: string;
+  /** 是否参与滚动进入视口的显示动效（默认开启） */
+  reveal?: boolean;
+  /** 显示动效延迟（毫秒），用于卡片错峰出现 */
+  revealDelay?: number;
+  class?: string;
+}
+
+const {
+  accent,
+  reveal = true,
+  revealDelay,
+  class: className,
+} = Astro.props;
+
+const styleParts: string[] = [];
+if (accent) {
+  styleParts.push(`--panel-accent: ${accent};`);
+}
+if (typeof revealDelay === 'number' && revealDelay > 0) {
+  styleParts.push(`--reveal-delay: ${revealDelay}ms;`);
+}
+const style = styleParts.length > 0 ? styleParts.join(' ') : undefined;
+---
+
+<div
+  class:list={['cozy-panel', className]}
+  style={style}
+  data-reveal={reveal ? '' : undefined}
+>
+  <slot />
+</div>
+
+<style>
+  .cozy-panel {
+    position: relative;
+    border: var(--border-width-thin) solid var(--color-hairline-strong);
+    border-radius: var(--radius-lg);
+    color: var(--color-text);
+    background: var(--color-panel-bg);
+    box-shadow: inset 0 1px 0 var(--color-hairline);
+    padding: 20px 24px 24px;
+    --panel-accent: var(--page-accent);
+  }
+
+  /* 顶部极细的 MC 染料强调线，只在面板内部出现 */
+  .cozy-panel::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 20px;
+    right: 20px;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background: var(--panel-accent);
+    opacity: 0.85;
+    pointer-events: none;
+  }
+
+  /* 面板内默认正文样式；页面可继续覆盖 */
+  .cozy-panel :global(p) {
+    margin: 0;
+  }
+
+  .cozy-panel :global(h2),
+  .cozy-panel :global(h3) {
+    margin: 0;
+    color: var(--color-text);
+    letter-spacing: var(--tracking-heading);
+  }
+</style>
