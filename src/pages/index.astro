@@ -15,7 +15,7 @@ import HeroGrid from '../components/HeroGrid.astro';
 import { SITE } from '../data/site';
 ---
 
-<BaseLayout accent="#FED83D" accentInk="#1D1D21">
+<BaseLayout accent="#FFBF1E" accentInk="#1D1D21">
   <main class="home">
     <!-- Hero：左标题 + 右 logo 的左右布局 -->
     <section class="home-hero" id="home" aria-labelledby="home-title">
@@ -25,16 +25,16 @@ import { SITE } from '../data/site';
         <div class="home-hero__copy">
         <p class="home-hero__badge">MINECRAFT SERVER · 生电 × 术力口</p>
 
-        <h1 class="home-hero__title" id="home-title">PotatOS</h1>
+        <h1 class="home-hero__title" id="home-title">Potat<span class="home-hero__title-os">OS</span></h1>
 
         <p class="home-hero__lead">
-          欢迎来到 PotatOS 嗷~ 一个为生电与术力口打造的 Minecraft 服务器。来挖矿、造机器、听歌，把世界慢慢变成喜欢的样子。
+          欢迎来到 PotatOS 喵<br>一个为生电与术力口打造的 Minecraft 服务器。
         </p>
 
         <div class="home-hero__actions">
           <CozyButton
             href={SITE.qqGroupUrl}
-            color="red"
+            color="gold"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -42,10 +42,6 @@ import { SITE } from '../data/site';
           </CozyButton>
           <CozyButton href="/guide/" color="neutral">了解服务器</CozyButton>
         </div>
-
-        <a class="home-hero__scroll" href="#gallery">
-          查看相册 <span aria-hidden="true">↓</span>
-        </a>
 
         <p class="home-hero__meta">QQ GROUP · {SITE.qqGroup}</p>
         </div>
@@ -159,6 +155,10 @@ import { SITE } from '../data/site';
     letter-spacing: var(--tracking-display);
   }
 
+  .home-hero__title-os {
+    color: var(--color-highlight);
+  }
+
   .home-hero__lead {
     max-width: 34em;
     margin: var(--space-5) 0 0;
@@ -172,32 +172,6 @@ import { SITE } from '../data/site';
     flex-wrap: wrap;
     gap: var(--space-4);
     margin-top: var(--space-8);
-  }
-
-  .home-hero__scroll {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: var(--space-6);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: 0.06em;
-    text-decoration: none;
-    transition: color var(--duration-fast) var(--ease-out);
-  }
-
-  .home-hero__scroll span {
-    color: var(--page-accent);
-    transition: transform var(--duration-fast) var(--ease-out);
-  }
-
-  .home-hero__scroll:hover {
-    color: var(--color-link);
-  }
-
-  .home-hero__scroll:hover span {
-    transform: translateY(3px);
   }
 
   .home-hero__meta {
@@ -270,7 +244,7 @@ import { SITE } from '../data/site';
 
   .home-gallery__kicker {
     margin: 0 0 var(--space-3);
-    color: var(--page-accent);
+    color: var(--color-accent-text);
     font-size: var(--font-size-kicker);
     font-weight: var(--font-weight-bold);
     letter-spacing: var(--tracking-kicker);
@@ -334,10 +308,6 @@ import { SITE } from '../data/site';
     .home-hero__logo {
       transition: none;
       transform: none;
-    }
-
-    .home-hero__scroll span {
-      transition: none;
     }
   }
 </style>
