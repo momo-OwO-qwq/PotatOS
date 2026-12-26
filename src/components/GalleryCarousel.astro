@@ -35,10 +35,8 @@ const total = String(gallery.length).padStart(2, '0');
               item.ready ? (
                 <img
                   src={item.src}
-                  srcset={item.srcset}
-                  sizes="(max-width: 700px) 92vw, (max-width: 1200px) 80vw, 960px"
-                  width="1600"
-                  height="675"
+                  width="5120"
+                  height="2160"
                   alt={item.alt}
                   loading={index === 0 ? 'eager' : 'lazy'}
                   fetchpriority={index === 0 ? 'high' : undefined}

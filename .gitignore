@@ -10,6 +10,10 @@ dist/
 # 本地 npm 缓存（沙箱环境安装依赖时使用）
 .npm-cache/
 
+# 非本仓库包管理器（项目统一使用 npm + package-lock.json）
+pnpm-lock.yaml
+pnpm-workspace.yaml
+
 # 环境变量
 .env
 .env.*
