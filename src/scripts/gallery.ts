@@ -4,7 +4,8 @@
  * 首页「服务器相册」轮播逻辑（原生 TypeScript，无框架依赖）
  *
  * 功能：
- * 1. 逐张切换：淡入 + 轻微缩放由 CSS 过渡完成；
+ * 1. 逐张切换：横向滑动由 CSS transform 过渡完成；
+ *    轨道首尾各有一张克隆图，8→1 / 1→8 时从克隆位滑到相邻真实图后瞬移回真实位；
  * 2. 自动轮播：每 6 秒前进一张；
  * 3. 手动切换：左右按钮、底部指示点；
  * 4. 键盘：左右方向键（焦点在相册内时）；
@@ -12,6 +13,7 @@
  *
  * DOM 接口：
  * - [data-gallery]           相册根节点
+ * - [data-gallery-track]     横向滑动的轨道
  * - [data-gallery-slide]     每张画面（带 data-caption / data-date）
  * - [data-gallery-dot]       底部指示点
  * - [data-gallery-prev/next] 左右按钮
@@ -26,6 +28,8 @@ function initGallery(root: HTMLElement): void {
   if (slides.length === 0) {
     return;
   }
+
+  const track = root.querySelector<HTMLElement>('[data-gallery-track]');
 
   const dots = Array.from(
     root.querySelectorAll<HTMLButtonElement>('[data-gallery-dot]'),
@@ -42,8 +46,23 @@ function initGallery(root: HTMLElement): void {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0;
+  // 轨道位置：0 = 末尾克隆图，1..total = 真实图，total+1 = 首张克隆图
+  let position = 1;
   let timer: number | undefined;
   let paused = false;
+
+  /** 无过渡地把轨道移到指定位置（用于首尾克隆位回位） */
+  function snapTo(nextPosition: number): void {
+    position = nextPosition;
+    if (!track) {
+      return;
+    }
+    track.style.transition = 'none';
+    track.style.transform = `translate3d(-${position * 100}%, 0, 0)`;
+    // 强制回流，让下一次切换重新走 CSS 过渡
+    void track.offsetWidth;
+    track.style.transition = '';
+  }
 
   /** 停止自动播放定时器 */
   function stopTimer(): void {
@@ -66,8 +85,28 @@ function initGallery(root: HTMLElement): void {
 
   /** 显示指定索引的画面（循环） */
   function show(nextIndex: number, userInitiated = false): void {
+    // 如果上一轮动画还停在克隆位，先瞬移回对应的真实位
+    if (position === 0) {
+      snapTo(total);
+    } else if (position === total + 1) {
+      snapTo(1);
+    }
+
     index = ((nextIndex % total) + total) % total;
     root.dataset.galleryIndex = String(index);
+
+    // 首尾循环走克隆位，避免从最后一张倒带扫过整条轨道
+    let targetPosition = index + 1;
+    if (position === 1 && index === total - 1) {
+      targetPosition = 0;
+    } else if (position === total && index === 0) {
+      targetPosition = total + 1;
+    }
+    position = targetPosition;
+
+    if (track) {
+      track.style.transform = `translate3d(-${position * 100}%, 0, 0)`;
+    }
 
     slides.forEach((slide, i) => {
       const active = i === index;
@@ -98,6 +137,18 @@ function initGallery(root: HTMLElement): void {
       startTimer();
     }
   }
+
+  // 动画结束后，如果停在克隆位就无过渡瞬移回真实位
+  track?.addEventListener('transitionend', (event) => {
+    if (event.target !== track || event.propertyName !== 'transform') {
+      return;
+    }
+    if (position === 0) {
+      snapTo(total);
+    } else if (position === total + 1) {
+      snapTo(1);
+    }
+  });
 
   // ── 手动切换 ──────────────────────────────────────────────
   prev?.addEventListener('click', () => show(index - 1, true));

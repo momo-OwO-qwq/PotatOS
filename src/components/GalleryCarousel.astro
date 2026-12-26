@@ -4,13 +4,19 @@
  * ------------------------------------------------------------
  * 首页「服务器相册」轮播：
  * - 现在位于首页 Hero 下方（往下翻的一页），不再挤在首屏；
- * - 逐张切换（淡入 + 轻微缩放），自动轮播 / 左右按钮 / 底部指示点；
+ * - 逐张横向滑动切换（丝滑缓动），自动轮播 / 左右按钮 / 底部指示点；
  * - 暗色主题加细微描边与暗角，亮色主题保持干净通透；
  * - 交互逻辑位于 src/scripts/gallery.ts（悬停 / 聚焦时暂停自动播放）。
  */
 import { gallery } from '../data/gallery';
 
 const total = String(gallery.length).padStart(2, '0');
+// 首尾各放一张克隆图，循环切换时从克隆位滑到相邻真实图，再瞬移回真实位
+const trackItems = [
+  { item: gallery[gallery.length - 1], clone: true },
+  ...gallery.map((item) => ({ item, clone: false })),
+  { item: gallery[0], clone: true },
+];
 ---
 
 <figure
@@ -20,16 +26,18 @@ const total = String(gallery.length).padStart(2, '0');
   aria-label="服务器相册"
 >
   <div class="gallery__frame">
-    <div class="gallery__slides">
+    <div class="gallery__slides" data-gallery-track>
       {
-        gallery.map((item, index) => (
+        trackItems.map(({ item, clone }, trackIndex) => {
+          const index = trackIndex - 1;
+          return (
           <div
-            class:list={['gallery__slide', { 'is-active': index === 0 }]}
-            data-gallery-slide
-            data-index={index}
-            data-caption={item.caption}
-            data-date={item.date}
-            aria-hidden={index === 0 ? 'false' : 'true'}
+            class:list={['gallery__slide', { 'is-active': !clone && index === 0 }]}
+            data-gallery-slide={clone ? undefined : ''}
+            data-index={clone ? undefined : index}
+            data-caption={clone ? undefined : item.caption}
+            data-date={clone ? undefined : item.date}
+            aria-hidden={clone ? 'true' : index === 0 ? 'false' : 'true'}
           >
             {
               item.ready ? (
@@ -37,9 +45,9 @@ const total = String(gallery.length).padStart(2, '0');
                   src={item.src}
                   width="5120"
                   height="2160"
-                  alt={item.alt}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  fetchpriority={index === 0 ? 'high' : undefined}
+                  alt={clone ? '' : item.alt}
+                  loading={clone || index !== 0 ? 'lazy' : 'eager'}
+                  fetchpriority={!clone && index === 0 ? 'high' : undefined}
                   decoding="async"
                   draggable="false"
                 />
@@ -65,7 +73,8 @@ const total = String(gallery.length).padStart(2, '0');
               )
             }
           </div>
-        ))
+          );
+        })
       }
     </div>
     <!-- 暗角 / 描边叠层：只做质感融合，不遮挡画面细节 -->
@@ -139,22 +148,22 @@ const total = String(gallery.length).padStart(2, '0');
   .gallery__slides {
     position: absolute;
     inset: 0;
+    display: flex;
+    will-change: transform;
+    /* 轨道首尾各有一张克隆图，初始停在位置 1（第一张真实图） */
+    transform: translate3d(-100%, 0, 0);
+    transition: transform var(--duration-gallery) var(--ease-out);
   }
 
   .gallery__slide {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transform: scale(1.035);
-    transition:
-      opacity var(--duration-gallery) var(--ease-out),
-      transform 1200ms var(--ease-out);
+    position: relative;
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
   }
 
   .gallery__slide.is-active {
-    opacity: 1;
-    transform: scale(1);
     pointer-events: auto;
   }
 
@@ -316,7 +325,7 @@ const total = String(gallery.length).padStart(2, '0');
   }
 
   .gallery__arrow:hover {
-    color: var(--page-accent);
+    color: var(--color-accent-text);
     border-color: var(--page-accent);
     transform: translateY(-1px);
   }
@@ -327,6 +336,12 @@ const total = String(gallery.length).padStart(2, '0');
   }
 
   /* ── 响应式：窄屏改 16:9，避免画面过矮；控制区换行 ───────── */
+  @media (prefers-reduced-motion: reduce) {
+    .gallery__slides {
+      transition: none;
+    }
+  }
+
   @media (max-width: 760px) {
     .gallery__frame {
       aspect-ratio: 16 / 9;
