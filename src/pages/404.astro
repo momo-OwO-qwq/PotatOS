@@ -2,8 +2,7 @@
 /**
  * 404 页面
  * ------------------------------------------------------------
- * 静态站点部署到 Cloudflare Workers 时，wrangler.jsonc 里
- * assets.not_found_handling 设为 "404-page"，未匹配路径会返回本页。
+ * 构建产物为 dist/404.html，多数静态托管会将其作为未匹配路径的 404 页。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CozyButton from '../components/CozyButton.astro';

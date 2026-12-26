@@ -108,18 +108,6 @@ npm run build
 
 将生成的 `dist/` 部署到任意静态托管即可。站点当前按**根路径**部署：`astro.config.mjs` 未设置 `site` / `base`，资源路径使用 `/...`。如果部署到子路径（例如 GitHub Pages 的 `/<repo>/`），需要同时配置 `site`、`base` 并调整 `public/` 资源引用。
 
-### Cloudflare Workers
-
-仓库根目录的 `wrangler.jsonc` 把 `dist/` 作为 Workers 静态资源目录（`assets.directory`），并配置了自定义 404 页（`assets.not_found_handling: "404-page"`，对应 `src/pages/404.astro`）。在 Cloudflare Dashboard 连接本仓库时使用：
-
-| 设置 | 值 |
-| --- | --- |
-| 构建命令 | `npm run build` |
-| 部署命令 | `npx wrangler deploy` |
-| 预览命令 | `npx wrangler preview` |
-
-也可以在本地登录后直接执行 `npx wrangler deploy` 部署。
-
 ## 许可与致谢
 
 - **项目代码**：MIT License，见 [`LICENSE`](LICENSE)。
