@@ -4,7 +4,9 @@
  * 本轮方向：CozyUI+ 材质 × Minecraft 染料色 × leafmc.one 式排版
  *
  * 约定：
- * - 原始色（--mc-*）是 MC 16 色染料色板，组件只引用语义变量；
+ * - 原始色（--mc-*）包含 MC 16 色染料色板、16 色聊天色（--mc-chat-*）
+ *   与物品 / 特殊色（--mc-item-*）；--mc-gold 是 --mc-chat-gold 的别名；
+ *   组件只引用语义变量；
  * - 页面主色由 <html data-theme="dark|light"> 切换，默认暗色；
  * - 每个板块在 src/data/slots.ts 中声明 accent（MC 染料色），
  *   BaseLayout 将其写入 body 的 --page-accent / --page-accent-ink，
@@ -14,7 +16,7 @@
  * - 背景保留 32px 细网格，并用 --page-accent 做低透明度聚光（见 BaseLayout）。
  */
 
-/* ── 0. Minecraft 16 色染料色板 ──────────────────────────── */
+/* ── 0. Minecraft 色板：染料 / 聊天色 / 物品色 ───────────── */
 :root {
   --mc-white: #f9fffe;
   --mc-orange: #f9801d;
@@ -33,6 +35,42 @@
   --mc-red: #b02e26;
   --mc-black: #1d1d21;
   --mc-redstone-glow: #c32c1f;
+
+  /* ── Minecraft 聊天颜色（16 色） ─────────────────────────── */
+  --mc-chat-black: #000000;
+  --mc-chat-dark-blue: #0000aa;
+  --mc-chat-dark-green: #00aa00;
+  --mc-chat-dark-aqua: #00aaaa;
+  --mc-chat-dark-red: #aa0000;
+  --mc-chat-dark-purple: #aa00aa;
+  --mc-chat-gold: #ffaa00;
+  --mc-chat-gray: #aaaaaa;
+  --mc-chat-dark-gray: #555555;
+  --mc-chat-blue: #447fff;
+  --mc-chat-green: #55ff55;
+  --mc-chat-aqua: #55ffff;
+  --mc-chat-red: #ff5555;
+  --mc-chat-light-purple: #ff55ff;
+  --mc-chat-yellow: #ffff55;
+  --mc-chat-white: #ffffff;
+
+  /* ── Minecraft 物品 / 特殊色 ─────────────────────────────── */
+  --mc-item-minecoin-gold: #ddd605;
+  --mc-item-quartz: #d9ccb8;
+  --mc-item-iron: #a9b4b7;
+  --mc-item-netherite: #8f727d;
+  --mc-item-redstone: #ee222c;
+  --mc-item-copper: #c87363;
+  --mc-item-gold: #ffbf1e;
+  --mc-item-emerald: #13a045;
+  --mc-item-diamond: #5fecff;
+  --mc-item-lapis: #577bff;
+  --mc-item-amethyst: #b66cdd;
+  --mc-item-resin: #ff6a00;
+  --mc-item-team-blue: #8cb3ff;
+
+  /* 帮助文档 .machine__notes 引用的金色（别名，避免与聊天色漂移） */
+  --mc-gold: var(--mc-chat-gold);
 
   /* ── CozyUI+ 材质（已重新着色，按用途命名） ─────────────── */
   --texture-button-dark: url('/textures/cozyui/button-dark.png');
@@ -69,20 +107,22 @@
   --color-text-secondary: #d2d5d2;
   --color-text-muted: #a8aea8;
 
-  /* 链接 / 主强调 */
-  --color-link: #ff9b86;
-  --color-link-hover: #ffc2b3;
-  --color-accent: #fed83d;
+  /* 链接 / 主强调（取自 Minecraft 聊天金色与金锭色） */
+  --color-link: var(--mc-chat-gold);
+  --color-link-hover: var(--mc-item-gold);
+  --color-accent: var(--mc-item-gold);
   --color-accent-ink: #1d1d21;
-  --color-accent-2: #b02e26;
-  --color-accent-2-ink: #f9fffe;
+  --color-accent-2: var(--mc-item-copper);
+  --color-accent-2-ink: #1d1d21;
   --color-on-accent: #f9fffe;
-  --color-focus-ring: #fed83d;
+  --color-focus-ring: var(--mc-item-gold);
   /* 鼠标选中文字时的底色：MC 金（黄）；文字用深色保证对比度 */
   --color-selection-bg: #fed83d;
   --color-selection-fg: #1d1d21;
-  /* 赞助金额等“钱”的信息使用 MC 金 */
-  --color-amount: #fed83d;
+  /* 赞助金额等“钱”的信息使用金锭色 */
+  --color-amount: var(--mc-item-gold);
+  /* 大标题强调字母（首页 OS）使用金锭色 */
+  --color-highlight: var(--mc-item-gold);
   /* 面板填充色：与赞助卡片、时间线节点外圈共用同一表面色 */
   --color-panel-bg: var(--color-surface);
 
@@ -138,9 +178,9 @@
   --color-text-secondary: #474f52;
   --color-text-muted: #6b7280;
 
-  --color-link: #b02e26;
+  --color-link: var(--mc-chat-dark-red);
   --color-link-hover: #8e211b;
-  --color-accent: #b02e26;
+  --color-accent: var(--mc-chat-dark-red);
   --color-accent-ink: #f9fffe;
   --color-accent-2: #d9a51a;
   --color-accent-2-ink: #1d1d21;
@@ -154,6 +194,7 @@
   --color-header-bg-fade: rgba(247, 245, 239, 0.62);
   --color-panel-bg: var(--color-surface);
   --color-amount: #9a7300;
+  --color-highlight: #9a7300;
 
   --color-slot-dot: rgba(29, 29, 33, 0.25);
   --color-slot-dot-hover: rgba(29, 29, 33, 0.55);
@@ -180,6 +221,16 @@
   --texture-slot: var(--texture-slot-light);
 }
 
+/* ── 2.5 页面主题色用作文字：必须在 body 上解析（--page-accent 内联在 body） ── */
+body {
+  --color-accent-text: var(--page-accent);
+}
+
+[data-theme='light'] body {
+  /* 亮色象牙底上把高饱和主题色压暗，保证正文级对比度 */
+  --color-accent-text: color-mix(in srgb, var(--page-accent) 40%, #1d1d21);
+}
+
 /* ── 3. 字体与排版：参考 leafmc.one 的克制比例 ───────────── */
 :root {
   --font-sans:
@@ -188,7 +239,7 @@
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   /* 主视觉不再用 7rem 压小正文，logo 才是主角 */
-  --font-size-display: clamp(3.75rem, 8vw, 7rem);
+  --font-size-display: clamp(4.5rem, 8vw, 9rem);
   --font-size-page-title: clamp(2.5rem, 5vw, 4rem);
   --font-size-h2: clamp(2rem, 4vw, 3.25rem);
   --font-size-h3: clamp(1.25rem, 1.8vw, 1.5rem);
@@ -254,7 +305,7 @@
   --section-padding: clamp(56px, 8vw, 104px);
 
   /* 首页大 logo：均为 16 的整数倍，保证像素图标锐利 */
-  --hero-icon-size: 320px;
+  --hero-icon-size: 450px;
   --gallery-max-height: 420px;
 
   /* 间距刻度 */
@@ -299,7 +350,7 @@
 /* ── 5. 响应式：窄屏收紧顶栏、导航与首页 logo ─────────────── */
 @media (max-width: 900px) {
   :root {
-    --hero-icon-size: 224px;
+    --hero-icon-size: 240px;
   }
 }
 
@@ -311,7 +362,7 @@
     --slidebar-padding-x: 10px;
     --knob-width: 40px;
     --knob-height: 28px;
-    --hero-icon-size: 176px;
+    --hero-icon-size: 300px;
     --page-gutter: 20px;
     --section-padding: 56px;
   }

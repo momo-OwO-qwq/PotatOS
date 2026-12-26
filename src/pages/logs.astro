@@ -3,8 +3,9 @@
  * 日志页
  * ------------------------------------------------------------
  * 时间线设计：左侧竖线 + 彩色节点 + 日期 / 变更类型标签 / 一句话说明。
- * 不同变更类型使用不同 MC 染料色：新增=青柠、优化=钻石蓝、修复=红石红、废弃=浅灰。
- * 主题色（页面聚光与徽章）仍为 MC 紫。
+ * 标签分类沿用 Keep a Changelog 惯例：新增 / 变更 / 修复 / 移除，
+ * 分别使用绿宝石、组队蓝、铜锭、铁锭色（均为 Minecraft 物品 / 特殊色）；
+ * 主题色（页面聚光与徽章）为紫水晶色。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageIntro from '../components/PageIntro.astro';
@@ -15,15 +16,15 @@ import { logEntries } from '../data/logs';
 <BaseLayout
   title="日志 — PotatOS"
   description="PotatOS 服务器更新与修复日志。"
-  accent="#8932B8"
-  accentInk="#F9FFFE"
+  accent="#B66CDD"
+  accentInk="#1D1D21"
 >
   <main class="content-page">
     <PageIntro
       index="04"
-      kicker="LOG"
+      kicker="CHANGELOG"
       title="日志"
-      lead="服务器的更新与修复，按时间倒序记录。"
+      lead="服务器的更新、调整与修复记录，按时间倒序排列。"
     />
 
     <section class="content-section" aria-label="更新日志">
@@ -75,7 +76,7 @@ import { logEntries } from '../data/logs';
     list-style: none;
   }
 
-  /* 时间线主线：从页面主题色渐隐到发丝线 */
+  /* 时间线主线：紫水晶 → 青金石 → 渐隐 */
   .timeline::before {
     content: '';
     position: absolute;
@@ -86,11 +87,12 @@ import { logEntries } from '../data/logs';
     border-radius: 2px;
     background: linear-gradient(
       180deg,
-      var(--page-accent) 0%,
-      var(--color-hairline-strong) 55%,
+      var(--mc-item-amethyst) 0%,
+      color-mix(in srgb, var(--mc-item-amethyst) 45%, var(--mc-item-lapis)) 55%,
+      color-mix(in srgb, var(--mc-item-lapis) 25%, transparent) 85%,
       transparent 100%
     );
-    opacity: 0.75;
+    opacity: 0.85;
   }
 
   .timeline__item {
@@ -158,25 +160,25 @@ import { logEntries } from '../data/logs';
     line-height: 1.6;
   }
 
-  /* 不同变更类型使用不同 MC 染料色 */
+  /* 变更类型标签：统一使用新色板 + 深色文字，亮暗主题都清晰 */
   .timeline__item[data-tag='新增'] {
-    --tag-color: var(--mc-lime);
-    --tag-ink: var(--mc-black);
+    --tag-color: var(--mc-item-emerald);
+    --tag-ink: #1d1d21;
   }
 
-  .timeline__item[data-tag='优化'] {
-    --tag-color: var(--mc-light-blue);
-    --tag-ink: var(--mc-black);
+  .timeline__item[data-tag='变更'] {
+    --tag-color: var(--mc-item-team-blue);
+    --tag-ink: #1d1d21;
   }
 
   .timeline__item[data-tag='修复'] {
-    --tag-color: var(--mc-red);
-    --tag-ink: var(--mc-white);
+    --tag-color: var(--mc-item-copper);
+    --tag-ink: #1d1d21;
   }
 
-  .timeline__item[data-tag='废弃'] {
-    --tag-color: var(--mc-light-gray);
-    --tag-ink: var(--mc-black);
+  .timeline__item[data-tag='移除'] {
+    --tag-color: var(--mc-item-iron);
+    --tag-ink: #1d1d21;
   }
 
   @media (max-width: 720px) {

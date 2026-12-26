@@ -6,7 +6,7 @@
  *
  * 本轮（CozyUI+ × MC 染料色 × leafmc.one 排版）：
  * - 每个档位增加 href：导航真正跳转到独立页面，内容不再全部堆在首页；
- * - 每个档位增加 accent：使用 MC 染料色作为该板块的主题色，
+ * - 每个档位增加 accent：使用 MC 聊天色 / 物品色作为该板块的主题色，
  *   同时用于导航刻度、滑钮高光、页面徽章与背景聚光；
  * - 保留 light（红石信号强度 0–15）：映射到统一滑钮的高光亮度；
  * - 滑钮材质统一使用 CozyUI+ 的金色手柄贴图，不按档位切换物品。
@@ -23,19 +23,19 @@ export interface Slot {
   readonly label: string;
   /** 对应页面路径 */
   readonly href: string;
-  /** MC 染料主题色（用于该板块的强调色） */
+  /** MC 主题色（取自聊天色 / 物品色板，用于该板块的强调色） */
   readonly accent: string;
   /** 红石信号强度 0–15：映射到统一滑钮的高光强度（不改变材质） */
   readonly light: number;
 }
 
-/** 5 个档位的完整数据：主题色取自 MC 16 色染料色板 */
+/** 5 个档位的完整数据：主题色取自 MC 聊天色 / 物品色板 */
 export const slots = [
-  { id: 'guide', label: '指南', href: '/guide/', accent: '#3AB3DA', light: 4 },
-  { id: 'community', label: '社区', href: '/community/', accent: '#80C71F', light: 8 },
-  { id: 'home', label: '首页', href: '/', accent: '#FED83D', light: 15 },
-  { id: 'logs', label: '日志', href: '/logs/', accent: '#8932B8', light: 10 },
-  { id: 'sponsor', label: '赞助', href: '/sponsor/', accent: '#B02E26', light: 13 },
+  { id: 'guide', label: '指南', href: '/guide/', accent: '#5FECFF', light: 4 },
+  { id: 'community', label: '社区', href: '/community/', accent: '#13A045', light: 8 },
+  { id: 'home', label: '首页', href: '/', accent: '#FFBF1E', light: 15 },
+  { id: 'logs', label: '日志', href: '/logs/', accent: '#B66CDD', light: 10 },
+  { id: 'sponsor', label: '赞助', href: '/sponsor/', accent: '#C87363', light: 13 },
 ] as const satisfies readonly Slot[];
 
 /** 初始档位索引：首页位于正中心 */

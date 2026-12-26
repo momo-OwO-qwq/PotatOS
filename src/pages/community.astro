@@ -15,7 +15,7 @@ import { SITE } from '../data/site';
 <BaseLayout
   title="社区 — PotatOS"
   description="加入 PotatOS 的 QQ 群，和大家一起聊天、联机、反馈问题。"
-  accent="#80C71F"
+  accent="#13A045"
   accentInk="#1D1D21"
 >
   <main class="content-page">
@@ -51,7 +51,7 @@ import { SITE } from '../data/site';
 <style>
   .community-panel__label {
     margin: 0 0 var(--space-3);
-    color: var(--page-accent);
+    color: var(--color-accent-text);
     font-size: var(--font-size-kicker);
     font-weight: var(--font-weight-bold);
     letter-spacing: var(--tracking-kicker);
@@ -69,11 +69,12 @@ import { SITE } from '../data/site';
   }
 
   .community-panel__text {
-    max-width: 44ch;
+    max-width: 64ch;
     margin-top: var(--space-5);
     color: var(--color-text-secondary);
     font-size: var(--font-size-body);
     line-height: var(--line-height-body);
+    text-wrap: pretty;
   }
 
   .community-panel__actions {

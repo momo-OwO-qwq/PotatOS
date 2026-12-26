@@ -123,7 +123,7 @@ export const handbook = {
     },
     {
       id: 'dual-dimension',
-      kicker: 'MULTI-DIMENSION',
+      kicker: 'CROSS-DIMENSIONAL',
       title: '双维度',
       machines: [
         {

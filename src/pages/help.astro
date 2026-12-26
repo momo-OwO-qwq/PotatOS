@@ -26,13 +26,13 @@ const toc = [
 <BaseLayout
   title="生电机器基础手册 — PotatOS"
   description="PotatOS 公共红石机器使用手册：主世界、双维度、末地与地狱机器的操作步骤、注意事项和故障处理。"
-  accent="#3AB3DA"
+  accent="#5FECFF"
   accentInk="#1D1D21"
 >
   <main class="content-page">
     <PageIntro
       index="02"
-      kicker="HELP"
+      kicker="HANDBOOK"
       title="生电机器基础手册"
       lead="服务器公共红石机器的使用方法、注意事项与故障处理。"
     />
@@ -60,7 +60,7 @@ const toc = [
 
       <div class="manual-body">
         <CozyPanel class="manual-block" reveal={false}>
-          <p class="manual-block__kicker">ABOUT</p>
+          <p class="manual-block__kicker">OVERVIEW</p>
           <h2 class="manual-block__title" id="doc-info">文档说明</h2>
 
           <div class="manual-doc__grid">
@@ -96,8 +96,8 @@ const toc = [
           </dl>
         </CozyPanel>
 
-        <CozyPanel class="manual-block" accent="#B02E26" reveal={false}>
-          <p class="manual-block__kicker manual-block__kicker--warn">BEFORE USE</p>
+        <CozyPanel class="manual-block" accent="#EE222C" reveal={false}>
+          <p class="manual-block__kicker manual-block__kicker--warn">BEFORE YOU START</p>
           <h2 class="manual-block__title" id="notices">使用须知</h2>
           <ul class="manual-notices">
             {handbook.notices.map((notice) => <li>{notice}</li>)}
@@ -238,7 +238,7 @@ const toc = [
 
         <section class="manual-section manual-tips" id="tips">
           <header class="manual-section__head">
-            <p class="manual-section__kicker">TIP</p>
+            <p class="manual-section__kicker">TIPS</p>
             <h2 class="manual-section__title">{handbook.tips.title}</h2>
           </header>
           <p class="manual-tips__text">{handbook.tips.text}</p>
@@ -301,7 +301,7 @@ const toc = [
   }
 
   .manual-toc a:hover {
-    color: var(--page-accent);
+    color: var(--color-accent-text);
     border-left-color: var(--page-accent);
   }
 
@@ -327,7 +327,7 @@ const toc = [
 
   .manual-block__kicker {
     margin: 0 0 var(--space-2);
-    color: var(--page-accent);
+    color: var(--color-accent-text);
     font-size: var(--font-size-kicker);
     font-weight: var(--font-weight-bold);
     letter-spacing: var(--tracking-kicker);
@@ -602,7 +602,7 @@ const toc = [
   }
 
   .machine__part ol li::marker {
-    color: var(--page-accent);
+    color: var(--color-accent-text);
     font-variant-numeric: tabular-nums;
   }
 
